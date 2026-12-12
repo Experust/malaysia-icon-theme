@@ -77,9 +77,12 @@ EXTRA = {
     "mic": "M8 2.5a2 2 0 0 0-2 2V8a2 2 0 0 0 4 0V4.5a2 2 0 0 0-2-2zM4.5 8a3.5 3.5 0 0 0 7 0M8 11.5v2",
     "calculator": "M4 2.5h8v11H4zM5.5 4.5h5V7h-5zM6 9.5h.01M8 9.5h.01M10 9.5h.01M6 11.5h.01M8 11.5h.01M10 11.5h.01",
     "exclaim": "M8 3v6.5M8 12.5v.01",
+    "waveform": "M2.5 7v2M4.5 5.5v5M6.5 3v10M8 5v6M9.5 2.5v11M11.5 5.5v5M13.5 7v2",
+    "camera": "M2.5 4.5H9A1.5 1.5 0 0 1 10.5 6v4A1.5 1.5 0 0 1 9 11.5H2.5A1.5 1.5 0 0 1 1 10V6a1.5 1.5 0 0 1 1.5-1.5zM10.5 7.2 14.5 5v6l-4-2.2",
+    "layout": "M3 3.5h3.5v3.5H3zM9 4h4M9 6.5h4M3 9.5h10M3 12h10",
+    "disk-image": "M3.5 2.5h9v11h-9zM3.5 11h9M8 4.5v4M6.2 6.8 8 8.6l1.8-1.8",
     "calendar": "M2.5 4h11v9.5h-11zM2.5 7h11M5.5 2.5V5M10.5 2.5V5",
     "key": "M6 10.5a3 3 0 1 1 2.6-1.5L13 13.5M11 11.5l1.5-1.5",
-    "disc": "M8 14a6 6 0 1 0 0-12a6 6 0 0 0 0 12M8 9.5a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3",
     "palette": "M8 2.5a5.5 5.5 0 0 0 0 11c1 0 1.2-.8.8-1.5-.5-.8 0-1.8 1-1.8h1.4a2.3 2.3 0 0 0 2.3-2.3C13.5 4.8 11 2.5 8 2.5z"
                "M5 8h.01M6.5 5.5h.01M9.5 5h.01",
 }
@@ -116,7 +119,7 @@ def family(style, fig, color, names):
     return {name: (fig, color, text, style) for name, text in names.items()}
 
 
-# language → (color, extension); every source file is a tile with the code figure
+# language → (color, extension); every source file is the code figure in the language color
 CODE = {
     "text-x-python": ("#3572a5", "PY"), "text-x-python3": ("#3572a5", "PY"), "application-javascript": ("#d4a90a", "JS"),
     "text-javascript": ("#d4a90a", "JS"), "text-x-javascript": ("#d4a90a", "JS"), "text-x-typescript": ("#3178c6", "TS"),
@@ -136,15 +139,16 @@ CODE = {
     "text-xml": ("#e0632a", "XML"), "application-xml": ("#e0632a", "XML"), "text-yaml": ("#cb171e", "YAML"),
     "application-yaml": ("#cb171e", "YAML"), "application-toml": ("#9c4221", "TOML"), "text-x-tex": ("#3d6117", "TEX"),
     "text-x-typst": ("#239dad", "TYP"), "text-x-meson": ("#4a3f8f", "MESON"), "text-x-nix": ("#5277c3", "NIX"),
+    "text-x-swift": ("#f05138", "SWIFT"),
 }
 MIMETYPES = {
-    **{name: ("code", color, text, "tile") for name, (color, text) in CODE.items()},
-    "text-x-script": ("text-x-script", "#2a2d33", "CODE", "tile"),
-    "text-html": ("network-workgroup", "#e0632a", "HTML", "tile"),
-    **family("tile", "braces", "#5f6570", {"application-json": "JSON", "application-ld+json": "JSON"}),
-    **family("tile", "terminal", "#2a2d33", {"application-x-shellscript": "SH", "text-x-shellscript": "SH",
+    **{name: ("code", color, text, "color") for name, (color, text) in CODE.items()},
+    "text-x-script": ("text-x-script", "#2a2d33", "CODE", "gray"),
+    "text-html": ("network-workgroup", "#e0632a", "HTML", "gray"),
+    **family("gray", "braces", "#5f6570", {"application-json": "JSON", "application-ld+json": "JSON"}),
+    **family("gray", "terminal", "#2a2d33", {"application-x-shellscript": "SH", "text-x-shellscript": "SH",
                                              "application-x-bat": "BAT", "application-x-executable": "EXEC"}),
-    **family("tile", "database", "#2f6db5", {"application-sql": "SQL", "text-x-sql": "SQL",
+    **family("gray", "database", "#2f6db5", {"application-sql": "SQL", "text-x-sql": "SQL",
                                              "application-vnd.sqlite3": "DB", "application-x-sqlite3": "DB"}),
     **family("text", None, INK, {"text-x-generic": "TXT", "text-plain": "TXT", "text-x-log": "LOG",
                                   "text-x-readme": "README", "text-x-copying": "LICENSE", "text-x-authors": "AUTHORS",
@@ -152,54 +156,58 @@ MIMETYPES = {
                                   "text-x-markdown": "MD", "text-richtext": "RTF", "text-x-gettext-translation": "PO",
                                   "text-x-gettext-translation-template": "POT", "text-csv": "CSV",
                                   "text-x-generic-template": "TXT"}),
-    "text-x-preview": ("eye", "#6b7280", "TXT", "tile"),
-    **family("tile", "media-view-subtitles", "#5f6570", {"application-x-subrip": "SRT", "text-x-subrip": "SRT",
+    "text-x-preview": ("eye", "#6b7280", "TXT", "gray"),
+    **family("gray", "media-view-subtitles", "#5f6570", {"application-x-subrip": "SRT", "text-x-subrip": "SRT",
                                                          "text-vtt": "VTT", "text-x-ssa": "ASS"}),
-    **family("tile", "photo", "#0f97bd", {"image-x-generic": "IMAGE", "image-png": "PNG", "image-jpeg": "JPG",
+    **family("gray", "photo", "#0f97bd", {"image-x-generic": "IMAGE", "image-png": "PNG", "image-jpeg": "JPG",
                                           "image-gif": "GIF", "image-webp": "WEBP", "image-bmp": "BMP",
                                           "image-tiff": "TIFF", "image-heif": "HEIC", "image-avif": "AVIF",
                                           "image-vnd.microsoft.icon": "ICO", "image-x-xcf": "XCF",
-                                          "image-x-compressed-xcf": "XCF", "image-vnd.djvu": "DJVU"}),
-    **family("tile", "shapes", "#c13fc9", {"image-svg+xml": "SVG", "image-svg+xml-compressed": "SVGZ",
+                                          "image-x-compressed-xcf": "XCF", "image-vnd.djvu": "DJVU",
+                                          "image-vnd.adobe.photoshop": "PSD", "image-jxl": "JXL",
+                                          "image-x-icns": "ICNS", "image-x-tga": "TGA"}),
+    **family("gray", "shapes", "#c13fc9", {"image-svg+xml": "SVG", "image-svg+xml-compressed": "SVGZ",
                                            "application-postscript": "EPS", "x-office-drawing": "ODG",
                                            "x-office-drawing-template": "OTG",
                                            "application-vnd.oasis.opendocument.graphics": "ODG"}),
-    **family("tile", "note", "#e2306e", {"audio-x-generic": "AUDIO", "audio-mpeg": "MP3", "audio-x-wav": "WAV",
+    **family("gray", "waveform", "#e2306e", {"audio-x-generic": "AUDIO", "audio-mpeg": "MP3", "audio-x-wav": "WAV",
                                          "audio-flac": "FLAC", "audio-ogg": "OGG", "audio-x-vorbis+ogg": "OGG",
                                          "audio-x-opus+ogg": "OPUS", "audio-mp4": "M4A", "audio-aac": "AAC",
-                                         "audio-midi": "MIDI", "audio-x-aiff": "AIFF"}),
-    **family("tile", "playlist", "#e2306e", {"audio-x-mpegurl": "M3U", "audio-x-mp3-playlist": "M3U",
+                                         "audio-midi": "MIDI", "audio-x-aiff": "AIFF",
+                                         "audio-x-ms-wma": "WMA", "audio-x-matroska": "MKA"}),
+    **family("gray", "playlist", "#e2306e", {"audio-x-mpegurl": "M3U", "audio-x-mp3-playlist": "M3U",
                                               "audio-x-scpls": "PLS"}),
-    **family("tile", "media-playback-start", "#6b4fd8", {"video-x-generic": "VIDEO", "video-mp4": "MP4",
+    **family("gray", "camera", "#6b4fd8", {"video-x-generic": "VIDEO", "video-mp4": "MP4",
                                                          "video-x-matroska": "MKV", "video-webm": "WEBM",
                                                          "video-quicktime": "MOV", "video-x-msvideo": "AVI",
                                                          "video-mpeg": "MPEG", "video-ogg": "OGV",
-                                                         "application-x-flash-video": "FLV"}),
-    **family("tile", "letter-a", "#5f6570", {"font-x-generic": "FONT", "font-ttf": "TTF", "font-otf": "OTF",
+                                                         "application-x-flash-video": "FLV",
+                                                         "video-x-ms-wmv": "WMV", "video-3gpp": "3GP"}),
+    **family("color", "letter-a", "#3e5478", {"font-x-generic": "FONT", "font-ttf": "TTF", "font-otf": "OTF",
                                              "font-woff": "WOFF", "font-woff2": "WOFF2", "font-collection": "TTC"}),
-    **family("page", "lines", "#1e6fe0", {"x-office-document": "DOC", "x-office-document-template": "DOT",
+    **family("color", "lines", "#1e6fe0", {"x-office-document": "DOC", "x-office-document-template": "DOT",
                                           "application-msword": "DOC", "application-msword-template": "DOT",
                                           "application-vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
                                           "application-vnd.oasis.opendocument.text": "ODT",
                                           "application-vnd.oasis.opendocument.text-template": "OTT",
                                           "application-rtf": "RTF"}),
-    **family("page", "sheet", "#1f9a46", {"x-office-spreadsheet": "XLS", "x-office-spreadsheet-template": "XLT",
+    **family("color", "sheet", "#1f9a46", {"x-office-spreadsheet": "XLS", "x-office-spreadsheet-template": "XLT",
                                           "application-vnd.ms-excel": "XLS",
                                           "application-vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
                                           "application-vnd.oasis.opendocument.spreadsheet": "ODS",
                                           "application-vnd.oasis.opendocument.spreadsheet-template": "OTS"}),
-    **family("page", "easel", "#e86a10", {"x-office-presentation": "PPT", "x-office-presentation-template": "POT",
+    **family("color", "easel", "#e86a10", {"x-office-presentation": "PPT", "x-office-presentation-template": "POT",
                                           "application-vnd.ms-powerpoint": "PPT",
                                           "application-vnd.openxmlformats-officedocument.presentationml.presentation": "PPTX",
                                           "application-vnd.oasis.opendocument.presentation": "ODP",
                                           "application-vnd.oasis.opendocument.presentation-template": "OTP"}),
-    **family("page", "text-x-generic", "#e0321f", {"application-pdf": "PDF", "application-x-pdf": "PDF"}),
-    **family("page", "book", "#e86a10", {"application-epub+zip": "EPUB", "application-x-mobipocket-ebook": "MOBI",
+    **family("gray", "layout", "#e0321f", {"application-pdf": "PDF", "application-x-pdf": "PDF"}),
+    **family("color", "book", "#e86a10", {"application-epub+zip": "EPUB", "application-x-mobipocket-ebook": "MOBI",
                                          "application-x-fictionbook+xml": "FB2"}),
-    **family("tile", "calendar", "#e0321f", {"x-office-calendar": "ICS", "text-calendar": "ICS"}),
-    **family("tile", "avatar-default", "#e0632a", {"x-office-addressbook": "VCF", "text-vcard": "VCF",
+    **family("gray", "calendar", "#e0321f", {"x-office-calendar": "ICS", "text-calendar": "ICS"}),
+    **family("gray", "avatar-default", "#e0632a", {"x-office-addressbook": "VCF", "x-office-address-book": "VCF", "text-vcard": "VCF",
                                                    "text-x-vcard": "VCF"}),
-    **family("tile", "mail", "#1e7bf2", {"message-rfc822": "EML", "application-mbox": "MBOX",
+    **family("gray", "mail", "#1e7bf2", {"message-rfc822": "EML", "application-mbox": "MBOX",
                                          "message-news": "NEWS"}),
     **family("zip", None, "#c98a2b", {"package-x-generic": "PKG", "application-zip": "ZIP", "application-x-zip": "ZIP",
                                       "application-x-zip-compressed": "ZIP", "application-x-tar": "TAR",
@@ -214,31 +222,31 @@ MIMETYPES = {
                                       "application-x-archive": "AR", "application-x-cpio": "CPIO",
                                       "application-vnd.ms-cab-compressed": "CAB", "application-x-arj": "ARJ",
                                       "application-x-java-archive": "JAR"}),
-    **family("tile", "box", "#b07d12", {"x-package-repository": "REPO", "application-x-deb": "DEB",
+    **family("gray", "box", "#b07d12", {"x-package-repository": "REPO", "application-x-deb": "DEB",
                                         "application-vnd.debian.binary-package": "DEB", "application-x-rpm": "RPM",
                                         "application-x-alpm-package": "PKG", "application-vnd.flatpak": "FLATPAK",
                                         "application-vnd.flatpak.ref": "FLATPAK", "application-vnd.flatpak.repo": "REPO",
                                         "application-vnd.snap": "SNAP", "application-x-msi": "MSI",
                                         "model": "3D", "model-stl": "STL", "model-obj": "OBJ",
                                         "model-gltf-binary": "GLB", "model-gltf+json": "GLTF"}),
-    **family("tile", "apps", "#1e7bf2", {"application-x-generic": "APP", "application-vnd.appimage": "APPIMAGE",
+    **family("gray", "apps", "#1e7bf2", {"application-x-generic": "APP", "application-vnd.appimage": "APPIMAGE",
                                          "application-x-desktop": "DESKTOP", "application-x-ms-dos-executable": "EXE",
                                          "application-vnd.microsoft.portable-executable": "EXE",
                                          "application-x-msdownload": "EXE"}),
-    **family("tile", "disc", "#7a808a", {"application-x-cd-image": "ISO", "application-vnd.efi.iso": "ISO",
+    **family("gray", "disk-image", "#7a808a", {"application-x-apple-diskimage": "DMG", "application-x-cd-image": "ISO", "application-vnd.efi.iso": "ISO",
                                          "application-x-raw-disk-image": "IMG", "application-x-qemu-disk": "QCOW2"}),
-    **family("tile", "chip", "#5f6570", {"application-x-firmware": "FW", "application-x-sharedlib": "LIB",
+    **family("gray", "chip", "#5f6570", {"application-x-firmware": "FW", "application-x-sharedlib": "LIB",
                                          "application-x-object": "O", "application-octet-stream": "BIN"}),
-    **family("tile", "system-lock-screen", "#b07d12", {"application-certificate": "CERT",
+    **family("gray", "system-lock-screen", "#b07d12", {"application-certificate": "CERT",
                                                        "application-pkix-cert": "CRT", "application-x-x509-ca-cert": "CRT"}),
-    **family("tile", "key", "#b07d12", {"application-pgp-signature": "SIG", "application-pgp-encrypted": "PGP",
+    **family("gray", "key", "#b07d12", {"application-pgp-signature": "SIG", "application-pgp-encrypted": "PGP",
                                         "application-pgp-keys": "KEY", "application-x-pem-key": "PEM"}),
-    **family("tile", "arrow-down", "#2e9b49", {"application-x-bittorrent": "TORRENT",
+    **family("gray", "arrow-down", "#2e9b49", {"application-x-bittorrent": "TORRENT",
                                               "application-x-partial-download": "PART"}),
-    "application-x-addon": ("puzzle", "#6b4fd8", "ADDON", "tile"),
-    "application-x-theme": ("palette", "#c13fc9", "THEME", "tile"),
-    "inode-symlink": ("symlink", "#7a808a", "LINK", "tile"),
-    "unknown": ("dialog-question", "#7a808a", "", "tile"),
+    "application-x-addon": ("puzzle", "#6b4fd8", "ADDON", "gray"),
+    "application-x-theme": ("palette", "#c13fc9", "THEME", "gray"),
+    "inode-symlink": ("symlink", "#7a808a", "LINK", "gray"),
+    "unknown": (None, "#7a808a", "", "gray"),
 }
 TEMPLATES = {k for k in MIMETYPES if k.endswith("-template")}
 
@@ -250,13 +258,13 @@ LETTERS = {
     "F": (3.6, "M3.6 0H0v6M0 3h3"), "G": (4, "M4 1A2.4 3 0 1 0 4 5V3.4H2.4"),
     "H": (4, "M0 0v6M4 0v6M0 3h4"), "I": (0, "M0 0v6"), "K": (4, "M0 0v6M4 0 0 3.8M1.5 2.6 4 6"),
     "L": (3.4, "M0 0v6h3.4"), "M": (5, "M0 6V0l2.5 4L5 0v6"), "N": (4, "M0 6V0l4 6V0"),
-    "O": (4, "M2 0A2 3 0 1 0 2 6A2 3 0 1 0 2 0z"), "P": (3.8, "M0 6V0h2.2a1.6 1.6 0 0 1 0 3.2H0"),
+    "O": (4.8, "M2.4 0A2.4 3 0 1 0 2.4 6A2.4 3 0 1 0 2.4 0z"), "P": (3.8, "M0 6V0h2.2a1.6 1.6 0 0 1 0 3.2H0"),
     "R": (3.8, "M0 6V0h2.2a1.6 1.6 0 0 1 0 3.2H0M2.2 3.2 3.8 6"),
     "S": (3.8, "M3.6.9C3.2.3 2.7 0 1.9 0 .9 0 .2.6.2 1.5c0 2 3.6 1.1 3.6 3 0 .9-.8 1.5-1.9 1.5-.9 0-1.6-.4-1.9-1"),
     "T": (4, "M0 0h4M2 0v6"), "U": (4, "M0 0v4a2 2 0 0 0 4 0V0"), "V": (4, "M0 0l2 6 2-6"),
     "W": (5.4, "M0 0l1.3 6L2.7 1.8 4.1 6 5.4 0"), "X": (4, "M0 0l4 6M4 0 0 6"),
     "3": (3.6, "M.2 0h3.2L1.6 2.4h.4a1.8 1.8 0 1 1-1.8 2.6"),
-    "J": (3.2, "M3.2 0v4.4a1.6 1.6 0 0 1-3.2 0"), "Q": (4, "M2 0A2 3 0 1 0 2 6A2 3 0 1 0 2 0zM2.6 4.4 4 6"),
+    "J": (3.2, "M3.2 0v4.4a1.6 1.6 0 0 1-3.2 0"), "Q": (4.8, "M2.4 0A2.4 3 0 1 0 2.4 6A2.4 3 0 1 0 2.4 0zM3.2 4.4 4.8 6"),
     "Y": (4, "M0 0l2 3 2-3M2 3v3"), "Z": (3.8, "M0 0h3.8L0 6h3.8"),
     "0": (3.6, "M1.8 0A1.8 3 0 1 0 1.8 6A1.8 3 0 1 0 1.8 0z"), "1": (1.6, "M0 1.2 1.6 0v6"),
     "2": (3.6, "M.1 1.4A1.7 1.6 0 0 1 3.4 1.6c0 1.6-3.4 2.6-3.4 4.4h3.6"), "4": (3.8, "M2.8 6V0L0 4.2h3.8"),
@@ -265,7 +273,7 @@ LETTERS = {
 }
 
 
-def label(text, cx, top, height, color):
+def label(text, cx, top, height, color, weight=1.05):
     s, gap = height / 6, 1.25
     widths = [LETTERS[c][0] for c in text]
     total = (sum(widths) + gap * (len(text) - 1)) * s
@@ -273,7 +281,7 @@ def label(text, cx, top, height, color):
     for c, w in zip(text, widths):
         out.append(f'<path transform="translate({x:.2f} {top}) scale({s:.4f})" d="{LETTERS[c][1]}"/>')
         x += (w + gap) * s
-    return (f'<g fill="none" stroke="{color}" stroke-width="{1.05 / s:.3f}" stroke-linecap="round" '
+    return (f'<g fill="none" stroke="{color}" stroke-width="{weight / s:.3f}" stroke-linecap="round" '
             f'stroke-linejoin="round">' + "".join(out) + "</g>")
 
 
@@ -339,8 +347,9 @@ def folder(fig, p):
     return svg(back + front + (emboss(G(fig), 18, 21.5, 1.75, p["glyph"], .9, fig != "people") if fig else ""), defs)
 
 
-PAGE = "M14 4h23l13 13v41a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
-CORNER = "M37 4v10a3 3 0 0 0 3 3h10z"
+PAGE = "M13.5 4.5H41l11.5 12v41a2 2 0 0 1-2 2h-37a2 2 0 0 1-2-2v-51a2 2 0 0 1 2-2z"
+FLAP = "M41 4.5c-.4 5.4.4 9.6 2 11 1.8 1 5.6 1 9.5 1z"
+GRAY = "#b6b6b6"
 
 
 def glyph_at(fig, cx, cy, k, color, width=1.6):
@@ -348,39 +357,39 @@ def glyph_at(fig, cx, cy, k, color, width=1.6):
             f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round" d="{G(fig)}"/></g>')
 
 
-def document(fig, color, text, style, template):
-    """A macOS-style document: a sheet with a folded corner and a hairline edge.
+def zipper():
+    teeth = "".join(f'<rect x="{28.4 if i % 2 else 31.6}" y="{21 + i * 2.8:.1f}" width="4" height="1.9" rx=".95" fill="{GRAY}"/>'
+                    for i in range(5))
+    return (f'<rect x="28.6" y="8.5" width="6.8" height="11" rx="3.4" fill="{GRAY}"/>'
+            f'<circle cx="32" cy="12.2" r="1.8" fill="#f3f3f3"/>' + teeth)
 
-    tile: white sheet, a colored tile with the figure, the extension in gray.
-    page: a sheet in the type's color, a large white figure and white extension.
-    zip:  a colored sheet with a zipper down from the top.
-    text: white sheet with lines of text.
+
+def document(fig, color, text, style, template):
+    """A Finder-style document: a pale sheet with a curled corner and the extension in gray caps.
+
+    gray:  a gray figure, as Finder draws the types it owns.
+    color: the figure in the type's color, as Finder draws types an app owns (office, code, fonts, books).
+    zip:   a zipper down from the top.
+    text:  lines of text and no extension, as Finder previews plain text.
     """
-    white = style in ("tile", "text")
-    top, bottom = ("#ffffff", "#f1f2f5") if white else (shade(color, 18), color)
-    defs = (grad("page", top, bottom) + grad("tile", shade(color, 28), color)
-            + grad("fold", "#ffffff" if white else shade(color, 45), "#dfe2e8" if white else shade(color, 8), 1))
+    defs = (grad("page", "#efefef", "#f6f6f6")
+            + grad("flap", "#ffffff", "#e2e2e2", 1))
     sheet = (f'<path fill="url(#page)" d="{PAGE}"/>'
-             f'<path fill="none" stroke="#000000" stroke-opacity=".1" stroke-width=".5" d="{PAGE}"/>')
+             f'<path fill="none" stroke="#000000" stroke-opacity=".12" stroke-width=".5" d="{PAGE}"/>')
     stack = "".join(f'<g transform="translate({o} {o})" opacity="{a}">{sheet}</g>' for o, a in ((3, .5), (1.5, .8))) if template else ""
-    fold = (f'<path d="{CORNER}" fill="#000000" fill-opacity=".14" transform="translate(-.8 .9)"/>'
-            f'<path d="{CORNER}" fill="url(#fold)"/>')
-    ink = INK if white else "#ffffff"
-    if style == "tile":
-        art = (f'<rect x="21" y="16" width="22" height="22" rx="5.6" fill="url(#tile)"/>'
-               f'<rect x="21" y="16" width="22" height="11" rx="5.6" fill="#ffffff" fill-opacity=".12"/>'
-               + glyph_at(fig, 32, 27, 1.05, "#ffffff"))
-    elif style == "page":
-        art = glyph_at(fig, 31, 29, 1.45, "#ffffff", 1.4)
-    elif style == "zip":
-        teeth = "".join(f'<rect x="{30 if i % 2 else 32}" y="{4 + i * 2.2:.1f}" width="2" height="1.4" rx=".3" fill="#ffffff" fill-opacity=".85"/>'
-                        for i in range(10))
-        art = (teeth + '<rect x="29.4" y="26" width="5.2" height="8.6" rx="1.4" fill="#ffffff" fill-opacity=".9"/>'
-               + f'<rect x="30.9" y="30.4" width="2.2" height="2.6" rx=".6" fill="{color}"/>')
+    flap = (f'<path d="{FLAP}" fill="#000000" fill-opacity=".1" transform="translate(-.9 1)"/>'
+            f'<path d="{FLAP}" fill="url(#flap)"/>')
+    if style == "zip":
+        art = zipper()
+    elif style == "text":
+        art = "".join(f'<path d="M17 {13 + i * 2.6:.1f}h{w}" stroke="#8e8e8e" stroke-width=".8" stroke-linecap="round"/>'
+                      for i, w in enumerate((20, 22, 30, 26, 30, 30, 16, 28, 30, 24, 30, 27, 18, 29, 30, 22, 30, 12)))
+        text = ""
+    elif fig:
+        art = glyph_at(fig, 32, 31, 1.9, color if style == "color" else GRAY, .85)
     else:
-        art = "".join(f'<path d="M18 {14 + i * 3.4:.1f}h{w}" stroke="#b3b8c0" stroke-width="1.2" stroke-linecap="round"/>'
-                      for i, w in enumerate((15, 15, 26, 22, 26, 26, 14, 24)))
-    return svg(stack + sheet + fold + art + (label(text, 31, 47.5, 4.6, ink) if text else ""), defs)
+        art = ""
+    return svg(stack + sheet + flap + art + (label(text, 32, 49.2, 5.6, GRAY, .75) if text else ""), defs)
 
 
 CONTEXTS = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "status": "Status"}
