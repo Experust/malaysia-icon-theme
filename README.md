@@ -125,28 +125,28 @@ Variants are separate themes, because an icon theme cannot change with the color
 
 ## Devices
 
-The 63 icons in `scalable/devices` follow Apple's guidance for macOS icons (lifelike
+The 64 icons in `scalable/devices` follow Apple's guidance for macOS icons (lifelike
 rendering: a front-facing, level view, one consistent drop shadow, and physical materials
-with mass) and the macOS 26.1 drive icon as the visual reference. No icon copies an Apple
-drawing or logo.
+with mass). Every device that macOS draws an icon for is redrawn after that icon, measured
+from Finder on macOS 27: same shape, proportions, materials and mark placement. No icon copies
+an Apple drawing or logo.
 
-- No outlines: edges come from light. Each body has a rounded side lit from the front (a
-  thin highlight at the very edge, then a darker band), a beveled top edge and a darker
-  bottom band the full width of the body.
-- Marks are pressed into the surface with a soft inner shadow (`inset` filter), and every
-  device casts the same shadow (`drop` filter).
-- Devices show their working parts: the hard disk is an open drive with platter and
-  actuator arm, the mouse has buttons and a scroll wheel, and screens show crystal blue
-  glass.
-- Finishes vary so the set does not read all light: aluminum and white plastic,
-  glossy graphite (speaker, webcam, display, phone, tablet, e-reader, external drive,
-  scanner base) and blue anodized aluminum (USB stick).
-- `tools/color/devices.py` draws every device from these shared materials: aluminum,
-  white plastic, graphite, steel, black glass, speaker mesh and crystal blue. Each device is a
+- Volumes are the Finder drive: a tall body with cylindrical sides on a rounded base. The
+  internal disk (`drive-harddisk`, `drive-harddisk-root`) is aluminum with a platter and arm
+  pressed in where macOS puts its logo; external disks (`*-harddisk-usb`) are yellow with a
+  plug; removable media (`drive-removable-media*`, `media-removable`) are white with an arrow.
+- Memory cards and the floppy are dark plastic with a pale label, a yellow band and an
+  insert arrow; discs are silver with a clear hub and a rainbow band.
+- Screens (laptop, display, phone, player) show Finder's flat blue. `network-server` is a
+  rack server, `network_fs` a wireless disk, `network-wireless` a base station and
+  `network-workgroup` a dark globe of lit great circles.
+- No outlines: edges come from light. Marks are pressed into the surface with a soft inner
+  shadow (`inset` filter), and every device casts the same shadow (`drop` filter).
+- Devices macOS has no icon for (cameras, input devices, cards, jacks, partitions) keep their
+  own drawing in the same materials.
+- `tools/color/devices.py` draws every device from shared materials. Each device is a
   function in `DEVICES`; badged and labeled variants (`printer-network`, the discs) are
   built in `icons()`.
-- The set covers the device names other macOS-style themes ship (cards, discs, jacks,
-  network gear, cameras), plus the freedesktop names `modem` and `network-wired`.
 - To add a device, add a function and run `tools/color/build.py`.
 
 ## App icons
