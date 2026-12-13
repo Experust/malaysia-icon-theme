@@ -101,15 +101,16 @@ DEFS = (
     '<stop offset="0" stop-color="#ffffff" stop-opacity=".08"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
     '<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient>'
-    '<linearGradient id="pod" x1="0" y1="0" x2="1" y2="0">'
-    '<stop offset="0" stop-color="#0f1012"/><stop offset=".2" stop-color="#3c3e43"/><stop offset=".42" stop-color="#5e6167"/>'
-    '<stop offset=".7" stop-color="#2a2c30"/><stop offset="1" stop-color="#18191c"/></linearGradient>'
+    '<linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#101113"/><stop offset=".05" stop-color="#4a4d53"/><stop offset=".13" stop-color="#2a2c30"/>'
+    '<stop offset=".87" stop-color="#2a2c30"/><stop offset=".95" stop-color="#4a4d53"/><stop offset="1" stop-color="#101113"/></linearGradient>'
+    '<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset=".7" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".45"/></linearGradient>'
     '<linearGradient id="tray" x1="0" y1="0" x2="0" y2="1">'
-    '<stop offset="0" stop-color="#4c4f54"/><stop offset="1" stop-color="#6a6d72"/></linearGradient>'
+    '<stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#5b5e63"/></linearGradient>'
     '<linearGradient id="drum" x1="0" y1="0" x2="0" y2="1">'
-    '<stop offset="0" stop-color="#15171a"/><stop offset=".06" stop-color="#59626c"/><stop offset=".2" stop-color="#7a8591"/>'
-    '<stop offset=".38" stop-color="#4b535c"/><stop offset=".7" stop-color="#23272c"/><stop offset=".86" stop-color="#2f353b"/>'
-    '<stop offset=".93" stop-color="#4a525b"/><stop offset="1" stop-color="#101113"/></linearGradient>'
+    '<stop offset="0" stop-color="#2b2f34"/><stop offset=".14" stop-color="#5d6670"/><stop offset=".5" stop-color="#363b42"/>'
+    '<stop offset="1" stop-color="#1a1c20"/></linearGradient>'
     '<linearGradient id="card" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#6a6a6c"/><stop offset="1" stop-color="#555557"/></linearGradient>'
     '<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">'
@@ -422,20 +423,25 @@ def microphone():
 
 
 def printer():
-    pod = "M13.8 18.8H9a5.2 5.2 0 0 0-5.2 5.2v18.8A5.2 5.2 0 0 0 9 48h4.8z"
-    grooves = "".join(f'<path d="M{21.9 + i * 4:g} 43v10.4" stroke="#2a2c30" stroke-width=".4" stroke-linecap="round"/>'
-                      f'<path d="M{22.25 + i * 4:g} 43.2v10.2" stroke="#ffffff" stroke-opacity=".18" stroke-width=".2"/>'
-                      for i in range(6))
-    return (contact(32, 59.8, 24, 1.6, .4) + solid("M16 19.4V9a1.5 1.5 0 0 1 1.5-1.5h29A1.5 1.5 0 0 1 48 9v10.4z", "graphite")
-            + '<path d="M17.5 3.8h29v15.6h-29z" fill="url(#paper)"/>'
-            + f'<path d="{pod}" fill="url(#pod)"/><path d="{pod}" fill="url(#bevel)"/>'
-            + f'<g transform="matrix(-1 0 0 1 64 0)"><path d="{pod}" fill="url(#pod)"/><path d="{pod}" fill="url(#bevel)"/></g>'
-            + solid("M13.4 39h37.2l1.2 20.4H12.2z", "graphite")
-            + '<path d="M14.5 39.6h35l1 17.4H13.5z" fill="url(#tray)"/>' + grooves
-            + solid(rr(12.2, 56.8, 39.6, 2.8, .9), "graphite")
-            + '<path d="M13 56.95h38" stroke="#ffffff" stroke-opacity=".25" stroke-width=".2"/>'
-            + f'<path d="{rr(13.5, 19, 37, 22.4, 1.4)}" fill="url(#drum)"/><path d="{rr(13.5, 19, 37, 22.4, 1.4)}" fill="url(#side)"/>'
-            + '<path d="M14.6 19.25h34.8" stroke="#ffffff" stroke-opacity=".35" stroke-width=".2"/>')
+    """A black inkjet seen slightly from above: one shell with rounded ends, a curved cover, paper and a tray in the same perspective."""
+    shell = rr(3.6, 19, 56.8, 29, 6)
+    cover = rr(13.4, 18.4, 37.2, 24, 3)
+    floor = "M16.6 43h30.8l3.4 12.2H13.2z"
+    ribs = "".join(f'<path d="M{20 + i * 4.8:g} 43.8 {17.6 + i * 5.76:.2f} 53.6" stroke="#1d1f22" stroke-width=".4" stroke-linecap="round"/>'
+                   f'<path d="M{20.3 + i * 4.8:g} 43.8 {17.95 + i * 5.76:.2f} 53.6" stroke="#ffffff" stroke-opacity=".12" stroke-width=".2"/>'
+                   for i in range(6))
+    lip_ = "M11.6 55h40.8l.2 2.2a1.2 1.2 0 0 1-1.2 1.2H12.6a1.2 1.2 0 0 1-1.2-1.2z"
+    seam = 'fill="none" stroke="#000000" stroke-opacity=".6" stroke-width=".15"'
+    return (contact(32, 58.6, 26, 1.6, .45)
+            + '<path d="M17.6 20V9.4A1.4 1.4 0 0 1 19 8h26a1.4 1.4 0 0 1 1.4 1.4V20z" fill="url(#graphite)"/>'
+            + '<path d="M19 3.8h26l1.2 16H17.8z" fill="url(#paper)"/>'
+            + f'<path d="{shell}" fill="url(#shell)"/><path d="{shell}" fill="url(#shade)"/><path d="{shell}" {seam}/>'
+            + '<path d="M9.4 19.2h45.2" stroke="#8a8f96" stroke-opacity=".7" stroke-width=".18"/>'
+            + f'<path d="{cover}" fill="url(#drum)"/><path d="{cover}" {seam}/>'
+            + '<path d="M16 18.65h32" stroke="#a3abb5" stroke-opacity=".6" stroke-width=".18"/>'
+            + f'<path d="{rr(15, 41.4, 34, 1.4, .7)}" fill="#070809"/>'
+            + solid("M15.4 42.4h33.2l3.8 14.6H11.6z", "graphite") + f'<path d="{floor}" fill="url(#tray)"/>' + ribs
+            + solid(lip_, "graphite") + '<path d="M12.4 55.15h39.2" stroke="#8a8f96" stroke-opacity=".6" stroke-width=".18"/>')
 
 
 def scanner():
@@ -576,13 +582,17 @@ def television():
     return (feet + body(2, 8, 60, 40, 2.6, "graphite") + glass(3, 9, 58, 38, 2) + screen(4.4, 10.4, 55.2, 35.2, .6))
 
 
-def volume(fill, base, mark, port=True):
+def volume(fill, base_fill, mark, port=True):
     """A macOS volume: a tall body with cylindrical sides on a rounded base, `mark` pressed into its face."""
-    face = rr(9.6, 4.5, 44.8, 50, 3.8)
+    # the walls run straight down behind the base, which is a full-width slab with round ends
+    face = "M9.6 56.4V8.3a3.8 3.8 0 0 1 3.8-3.8h37.2a3.8 3.8 0 0 1 3.8 3.8v48.1z"
+    base = rr(9.6, 52.6, 44.8, 6.8, 3.4)
     led = ('<ellipse cx="49.6" cy="56.2" rx="1.25" ry=".85" fill="#000000" fill-opacity=".18"/>'
            '<ellipse cx="49.6" cy="56" rx="1.2" ry=".8" fill="#ffffff"/>') if port else ""
     return (contact(32, 59.4, 24, 1.6) + solid(face, fill) + f'<path d="{face}" fill="url(#face)"/>' + mark
-            + lip(9.6, 52.6, 44.8, 6.8, base) + led)
+            + f'<path d="{base}" fill="url(#{base_fill})"/><path d="{base}" fill="url(#side)"/>'
+            + f'<path d="{base}" fill="none" stroke="#000000" stroke-opacity=".6" stroke-width=".16"/>'
+            + '<path d="M13 52.86h38" stroke="#ffffff" stroke-opacity=".6" stroke-width=".14"/>' + led)
 
 
 def internal_disk():

@@ -137,7 +137,8 @@ an Apple drawing or logo.
   plug; removable media (`drive-removable-media*`, `media-removable`) are white with an arrow.
 - Memory cards and the floppy are dark plastic with a pale label, a yellow band and an
   insert arrow; discs are silver with a clear hub and a rainbow band.
-- The printer is black, after Finder's printer: paper, side pods, drum and a grooved tray.
+- The printer is black, after Finder's printer: one shell with rounded ends, a curved cover, and
+  paper and a grooved tray in the same perspective.
 - Screens (laptop, display, phone, player) show Finder's flat blue; `phone` is a current
   Android phone (matte aluminium, centred punch-hole camera) and `phone-apple-iphone` a current
   large iPhone-class phone (flat titanium edges, pill-shaped camera cutout). `network-server` is a
