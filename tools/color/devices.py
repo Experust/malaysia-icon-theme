@@ -425,16 +425,16 @@ def microphone():
 
 def printer():
     """A compact boxy all-in-one seen slightly from above: paper fed at the back, a scanner lid on top,
-    a front panel with buttons and a fold-out tray under the output slot."""
+    a centred tilting panel and a slide-out tray under the output slot."""
     top = "M10.6 16h42.8a1.2 1.2 0 0 1 1.1.8l3.5 7.2H6l3.5-7.2a1.2 1.2 0 0 1 1.1-.8z"
     front = rr(6, 23.6, 52, 26.6, 1.6)
-    keys = "".join(f'<path d="{rr(x, y, 2.2, 1.6, .4)}" fill="#3f4348"/><path d="M{x + .4:g} {y + .12:g}h1.4" '
-                   'stroke="#a3a8ae" stroke-opacity=".7" stroke-width=".14"/>' for x, y in ((47.6, 25.9), (50.4, 25.9), (47.6, 28.6), (50.4, 28.6)))
-    ui = ('<path d="M39.1 26.4h3.4M39.1 27.7h2.4" stroke="#7fc4ff" stroke-opacity=".75" stroke-width=".45" stroke-linecap="round"/>'
-          f'<path d="{rr(43.4, 26.1, 2.4, 2.4, .5)}" fill="#3a86cf" fill-opacity=".8"/>'
-          f'<path d="{rr(39, 28.9, 6.8, 1.2, .4)}" fill="#30d158" fill-opacity=".55"/>')
-    tray = "M16.4 39.6h31.2l1.6 12.6H14.8z"
-    return (contact(32, 50.6, 27, 1.2, .5) + contact(32, 53.6, 19, 1, .45)
+    keys = "".join(f'<path d="{rr(x, 26.6, 2.4, 1.7, .4)}" fill="#3f4348"/><path d="M{x + .4:g} 26.72h1.6" '
+                   'stroke="#a3a8ae" stroke-opacity=".7" stroke-width=".14"/>' for x in (19.4, 22.8, 38.8, 42.2))
+    ui = ('<path d="M28.3 26.2h3.6M28.3 27.5h2.6" stroke="#7fc4ff" stroke-opacity=".75" stroke-width=".45" stroke-linecap="round"/>'
+          f'<path d="{rr(33.2, 25.9, 2.6, 2.6, .5)}" fill="#3a86cf" fill-opacity=".8"/>'
+          f'<path d="{rr(28.2, 28.8, 7.6, 1.2, .4)}" fill="#30d158" fill-opacity=".55"/>')
+    tray = "M18.6 35.4h26.8l1.4 13H17.2z"
+    return (contact(32, 50.6, 27, 1.2, .5)
             + '<path d="M18.6 17V10.4a1 1 0 0 1 1-1h24.8a1 1 0 0 1 1 1V17z" fill="url(#graphite)"/>'
             + '<path d="M21 5.6h22l.8 11.4H20.2z" fill="url(#paper)"/>'
             + f'<path d="{top}" fill="url(#lid)"/><path d="{top}" fill="url(#face)"/>'
@@ -443,19 +443,20 @@ def printer():
             + '<path d="M8 21.85h48" stroke="#a3a8ae" stroke-opacity=".35" stroke-width=".15"/>'
             + f'<path d="{front}" fill="url(#case)"/><path d="{front}" fill="url(#side)" fill-opacity=".6"/>'
             + '<path d="M6.4 23.75h51.2" stroke="#9a9fa5" stroke-opacity=".75" stroke-width=".2"/>'
-            + '<path d="M38 23.6h18.6l.6 8.4H37.2z" fill="#16171a"/><path d="M38 23.6h18.6" stroke="#000000" stroke-opacity=".6" stroke-width=".2"/>'
-            + '<path d="M37.3 31.85h19.8" stroke="#9a9fa5" stroke-opacity=".5" stroke-width=".15"/>'
-            + f'<path d="{rr(38.4, 25.2, 8.2, 5.6, .6)}" fill="url(#glass)"/>' + ui
-            + '<path d="M38.9 25.4h7.2" stroke="#ffffff" stroke-opacity=".3" stroke-width=".14"/>' + keys
-            + '<circle cx="54.9" cy="27.6" r="1" fill="#2a2d31"/><circle cx="54.9" cy="27.6" r=".55" fill="none" stroke="#30d158" stroke-width=".3"/>'
+            + '<path d="M14.8 23.6h34.4l.8 8H14z" fill="#16171a"/><path d="M14.8 23.6h34.4" stroke="#000000" stroke-opacity=".6" stroke-width=".2"/>'
+            + '<path d="M14.1 31.45h35.8" stroke="#9a9fa5" stroke-opacity=".5" stroke-width=".15"/>'
+            + f'<path d="{rr(27.4, 24.9, 9.2, 5.8, .6)}" fill="url(#glass)"/>' + ui
+            + '<path d="M27.9 25.1h8.2" stroke="#ffffff" stroke-opacity=".3" stroke-width=".14"/>' + keys
+            + '<circle cx="16.6" cy="27.4" r="1" fill="#2a2d31"/><circle cx="16.6" cy="27.4" r=".55" fill="none" stroke="#30d158" stroke-width=".3"/>'
+            + f'<path d="{rr(45.6, 26.5, 2.2, 1.9, .5)}" fill="#3f4348"/><path d="M46.2 27.45h1" stroke="#30d158" stroke-width=".35" stroke-linecap="round"/>'
             + '<path d="M6.6 48.6h50.8" stroke="#000000" stroke-opacity=".45" stroke-width=".5"/>'
-            + f'<path d="{rr(13, 37.4, 38, 2.2, .9)}" fill="#08090a"/>'
-            + f'<path d="{tray}" fill="url(#tray)"/><path d="{tray}" fill="url(#face)"/><path d="M16.4 39.6h31.2v1.4H16.4z" fill="url(#cast)"/>'
+            + f'<path d="{rr(16, 33.4, 32, 2, .9)}" fill="#08090a"/>'
+            + f'<path d="{tray}" fill="url(#tray)"/><path d="{tray}" fill="url(#face)"/><path d="M18.6 35.4h26.8v1.4H18.6z" fill="url(#cast)"/>'
             + f'<path d="{tray}" fill="none" stroke="#000000" stroke-opacity=".5" stroke-width=".18"/>'
-            + '<path d="M15.6 46.4h32.8" stroke="#000000" stroke-opacity=".45" stroke-width=".15"/>'
-            + '<path d="M15.6 46.6h32.8" stroke="#9a9fa5" stroke-opacity=".3" stroke-width=".12"/>'
-            + f'<path d="{rr(14.6, 51.4, 34.8, 1.3, .5)}" fill="url(#tray-lip)"/>'
-            + '<path d="M15.1 51.5h33.8" stroke="#a3a8ae" stroke-opacity=".7" stroke-width=".15"/>')
+            + '<path d="M17.9 42.6h28.2" stroke="#000000" stroke-opacity=".45" stroke-width=".15"/>'
+            + '<path d="M17.9 42.8h28.2" stroke="#9a9fa5" stroke-opacity=".3" stroke-width=".12"/>'
+            + f'<path d="{rr(17, 47.6, 30, 1.2, .5)}" fill="url(#tray-lip)"/>'
+            + '<path d="M17.5 47.7h29" stroke="#a3a8ae" stroke-opacity=".7" stroke-width=".15"/>')
 
 
 def scanner():
