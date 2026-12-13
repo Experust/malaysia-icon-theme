@@ -101,16 +101,24 @@ DEFS = (
     '<stop offset="0" stop-color="#ffffff" stop-opacity=".08"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
     '<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient>'
-    '<linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">'
-    '<stop offset="0" stop-color="#101113"/><stop offset=".05" stop-color="#4a4d53"/><stop offset=".13" stop-color="#2a2c30"/>'
-    '<stop offset=".87" stop-color="#2a2c30"/><stop offset=".95" stop-color="#4a4d53"/><stop offset="1" stop-color="#101113"/></linearGradient>'
-    '<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">'
-    '<stop offset=".7" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".45"/></linearGradient>'
+    # the black printer, lit from above and slightly in front: pods and cover are cylinders on a horizontal axis
+    '<linearGradient id="pod" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#5a5d62"/><stop offset=".06" stop-color="#9a9ea4"/><stop offset=".34" stop-color="#94989e"/>'
+    '<stop offset=".44" stop-color="#5c5f64"/><stop offset=".54" stop-color="#3a3c40"/><stop offset=".86" stop-color="#2e3034"/>'
+    '<stop offset=".96" stop-color="#1b1c1f"/><stop offset="1" stop-color="#3a3c40"/></linearGradient>'
+    '<linearGradient id="pod-end" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#000000" stop-opacity=".45"/><stop offset=".07" stop-color="#000000" stop-opacity="0"/>'
+    '<stop offset=".66" stop-color="#000000" stop-opacity="0"/><stop offset=".82" stop-color="#000000" stop-opacity=".55"/></linearGradient>'
+    '<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#8a8f96"/><stop offset=".02" stop-color="#2a2e33"/><stop offset=".14" stop-color="#2e3338"/>'
+    '<stop offset=".3" stop-color="#717b87"/><stop offset=".42" stop-color="#6a737e"/><stop offset=".62" stop-color="#3c4249"/><stop offset=".8" stop-color="#2b3035"/>'
+    '<stop offset="1" stop-color="#1e2125"/></linearGradient>'
     '<linearGradient id="tray" x1="0" y1="0" x2="0" y2="1">'
-    '<stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#5b5e63"/></linearGradient>'
-    '<linearGradient id="drum" x1="0" y1="0" x2="0" y2="1">'
-    '<stop offset="0" stop-color="#2b2f34"/><stop offset=".14" stop-color="#5d6670"/><stop offset=".5" stop-color="#363b42"/>'
-    '<stop offset="1" stop-color="#1a1c20"/></linearGradient>'
+    '<stop offset="0" stop-color="#1b1d20"/><stop offset="1" stop-color="#4c4e52"/></linearGradient>'
+    '<linearGradient id="tray-lip" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#6a6d72"/><stop offset=".25" stop-color="#3a3c40"/><stop offset="1" stop-color="#141517"/></linearGradient>'
+    '<linearGradient id="cast" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#000000" stop-opacity=".7"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></linearGradient>'
     '<linearGradient id="card" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#6a6a6c"/><stop offset="1" stop-color="#555557"/></linearGradient>'
     '<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">'
@@ -423,25 +431,23 @@ def microphone():
 
 
 def printer():
-    """A black inkjet seen slightly from above: one shell with rounded ends, a curved cover, paper and a tray in the same perspective."""
-    shell = rr(3.6, 19, 56.8, 29, 6)
-    cover = rr(13.4, 18.4, 37.2, 24, 3)
-    floor = "M16.6 43h30.8l3.4 12.2H13.2z"
-    ribs = "".join(f'<path d="M{20 + i * 4.8:g} 43.8 {17.6 + i * 5.76:.2f} 53.6" stroke="#1d1f22" stroke-width=".4" stroke-linecap="round"/>'
-                   f'<path d="M{20.3 + i * 4.8:g} 43.8 {17.95 + i * 5.76:.2f} 53.6" stroke="#ffffff" stroke-opacity=".12" stroke-width=".2"/>'
+    """A black inkjet lit from above and slightly in front: cylinder pods and hood, paper behind, a tray tilted toward us."""
+    pod = "M16 19H9a5.2 5.2 0 0 0-5.2 5.2v18.7A5.2 5.2 0 0 0 9 48.1h7z"
+    pods = (f'<path d="{pod}" fill="url(#pod)"/><path d="{pod}" fill="url(#pod-end)"/>'
+            '<path d="M9 19.2h7" stroke="#9a9ea4" stroke-opacity=".7" stroke-width=".18"/>')
+    hood = "M13.3 19.8a.8.8 0 0 1 .8-.8h35.8a.8.8 0 0 1 .8.8v20.3a1.5 1.5 0 0 1-1.5 1.5H14.8a1.5 1.5 0 0 1-1.5-1.5z"
+    ribs = "".join(f'<path d="M{22 + i * 4:g} 43.2 {20.6 + i * 4.56:.2f} 51.6" stroke="#121315" stroke-opacity=".7" stroke-width=".35" stroke-linecap="round"/>'
+                   f'<path d="M{22.35 + i * 4:g} 43.2 {20.98 + i * 4.56:.2f} 51.6" stroke="#9a9ea4" stroke-opacity=".35" stroke-width=".2" stroke-linecap="round"/>'
                    for i in range(6))
-    lip_ = "M11.6 55h40.8l.2 2.2a1.2 1.2 0 0 1-1.2 1.2H12.6a1.2 1.2 0 0 1-1.2-1.2z"
-    seam = 'fill="none" stroke="#000000" stroke-opacity=".6" stroke-width=".15"'
-    return (contact(32, 58.6, 26, 1.6, .45)
-            + '<path d="M17.6 20V9.4A1.4 1.4 0 0 1 19 8h26a1.4 1.4 0 0 1 1.4 1.4V20z" fill="url(#graphite)"/>'
-            + '<path d="M19 3.8h26l1.2 16H17.8z" fill="url(#paper)"/>'
-            + f'<path d="{shell}" fill="url(#shell)"/><path d="{shell}" fill="url(#shade)"/><path d="{shell}" {seam}/>'
-            + '<path d="M9.4 19.2h45.2" stroke="#8a8f96" stroke-opacity=".7" stroke-width=".18"/>'
-            + f'<path d="{cover}" fill="url(#drum)"/><path d="{cover}" {seam}/>'
-            + '<path d="M16 18.65h32" stroke="#a3abb5" stroke-opacity=".6" stroke-width=".18"/>'
-            + f'<path d="{rr(15, 41.4, 34, 1.4, .7)}" fill="#070809"/>'
-            + solid("M15.4 42.4h33.2l3.8 14.6H11.6z", "graphite") + f'<path d="{floor}" fill="url(#tray)"/>' + ribs
-            + solid(lip_, "graphite") + '<path d="M12.4 55.15h39.2" stroke="#8a8f96" stroke-opacity=".6" stroke-width=".18"/>')
+    lip_ = "M12.2 53h39.6a1 1 0 0 1 1 1v3.2a1.6 1.6 0 0 1-1.6 1.6H12.8a1.6 1.6 0 0 1-1.6-1.6V54a1 1 0 0 1 1-1z"
+    return (contact(32, 58.9, 27, 1.4, .5)
+            + '<path d="M16 19.4V8.5A1 1 0 0 1 17 7.5h30a1 1 0 0 1 1 1v10.9z" fill="url(#graphite)"/>'
+            + '<path d="M17.5 3.8h29v15.6h-29z" fill="url(#paper)"/><path d="M17.5 18.6h29v.8h-29z" fill="url(#cast)" transform="rotate(180 32 19)"/>'
+            + pods + f'<g transform="matrix(-1 0 0 1 64 0)">{pods}</g>'
+            + '<path d="M13.5 41.4h37l1.3 12H12.2z" fill="#16171a"/><path d="M14.6 41.6h34.8l1 11.6H13.6z" fill="url(#tray)"/>'
+            + '<path d="M14.6 41.6h34.8v1.6H14.6z" fill="url(#cast)"/>' + ribs
+            + f'<path d="{hood}" fill="url(#hood)"/><path d="{hood}" fill="none" stroke="#000000" stroke-opacity=".5" stroke-width=".15"/>'
+            + f'<path d="{lip_}" fill="url(#tray-lip)"/><path d="M12.6 53.2h38.8" stroke="#9a9ea4" stroke-opacity=".6" stroke-width=".18"/>')
 
 
 def scanner():
