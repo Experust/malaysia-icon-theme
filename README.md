@@ -82,8 +82,8 @@ malaysia-shell (`src/menubar/icons.rs`) and the Wi-Fi signal bands.
 
 ## Folders and file types
 
-Folders and file types follow macOS Finder: no outlines, one drop shadow (the same
-`drop` filter as the devices), a lit top edge and figures pressed into the surface.
+Folders and file types follow macOS Finder: no outlines, one drop shadow (the
+`drop` filter), a lit top edge and figures pressed into the surface.
 
 - **Folders** (`FOLDERS`, 50 in `scalable/places`, plus `inode-directory`): a blue folder
   with the folder's symbol pressed into the front. `FOLDER_COLORS` adds plain
@@ -125,7 +125,7 @@ Variants are separate themes, because an icon theme cannot change with the color
 
 ## Devices
 
-The 64 icons in `scalable/devices` follow Apple's guidance for macOS icons (lifelike
+The 65 icons in `scalable/devices` follow Apple's guidance for macOS icons (lifelike
 rendering: a front-facing, level view, one consistent drop shadow, and physical materials
 with mass). Every device that macOS draws an icon for is redrawn after that icon, measured
 from Finder on macOS 27: same shape, proportions, materials and mark placement. No icon copies
@@ -137,14 +137,18 @@ an Apple drawing or logo.
   plug; removable media (`drive-removable-media*`, `media-removable`) are white with an arrow.
 - Memory cards and the floppy are dark plastic with a pale label, a yellow band and an
   insert arrow; discs are silver with a clear hub and a rainbow band.
+- The printer is black, after Finder's printer: paper, side pods, drum and a grooved tray.
 - Screens (laptop, display, phone, player) show Finder's flat blue; `phone` is a current
-  large all-screen phone with flat titanium edges and a pill-shaped camera cutout. `network-server` is a
+  Android phone (matte aluminium, centred punch-hole camera) and `phone-apple-iphone` a current
+  large iPhone-class phone (flat titanium edges, pill-shaped camera cutout). `network-server` is a
   rack server, `network_fs` a wireless disk, `network-wireless` a base station and
   `network-workgroup` a dark globe of lit great circles.
 - No outlines and no glare: each material is one two-stop gradient, lit only by a thin rim on
   its top edge and narrow bands at its sides; parts meet at a dark-then-light seam. Marks are
-  pressed in with a soft inner shadow (`inset` filter), and every device casts the same shadow
-  (`drop` filter).
+  pressed in with crisp vector edges (`deboss()`: a light rim below, a clipped shade inside the
+  top edge). Devices macOS draws stand on their own soft contact shadow (`contact()`, a radial
+  fade) and use no filter, so they look the same in every renderer; the others keep the `drop`
+  filter.
 - Devices macOS has no icon for (cameras, input devices, cards, jacks, partitions) keep their
   own drawing in the same materials.
 - `tools/color/devices.py` draws every device from shared materials. Each device is a

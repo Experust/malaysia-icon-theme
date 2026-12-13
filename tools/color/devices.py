@@ -6,6 +6,7 @@ Edges come from light, never from an outline. The reference is the macOS 26.1 dr
 aluminum with rounded, cylindrically lit sides, a beveled top edge, a rounded bottom face
 with its own volume, and marks pressed into the metal with a soft inner shadow.
 """
+import itertools
 import math
 import random
 
@@ -18,17 +19,8 @@ DROP = (
     '<feFlood flood-color="#000000" flood-opacity=".3"/><feComposite in2="near" operator="in" result="contact"/>'
     '<feMerge><feMergeNode in="cast"/><feMergeNode in="contact"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
 )
-# a mark pressed into the surface: shadow inside its upper edge
-INSET = (
-    '<filter id="inset" x="-30%" y="-30%" width="160%" height="160%">'
-    '<feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>'
-    '<feGaussianBlur stdDeviation=".55"/><feOffset dy=".7" result="edge"/>'
-    '<feFlood flood-color="#000000" flood-opacity=".5"/><feComposite in2="edge" operator="in"/>'
-    '<feComposite in2="SourceAlpha" operator="in" result="shade"/>'
-    '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge></filter>'
-)
 DEFS = (
-    DROP + INSET +
+    DROP +
     '<filter id="soft" filterUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80"><feGaussianBlur stdDeviation=".45"/></filter>'
     # aluminum
     '<linearGradient id="alu" x1="0" y1="0" x2="0" y2="1">'
@@ -102,10 +94,24 @@ DEFS = (
     '<stop offset="0" stop-color="#ffc000"/><stop offset="1" stop-color="#f0a200"/></linearGradient>'
     '<linearGradient id="titanium" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#a9a7a3"/><stop offset="1" stop-color="#7c7975"/></linearGradient>'
+    '<radialGradient id="contact"><stop offset="0" stop-color="#000000"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient>'
+    '<radialGradient id="face" cx=".45" cy=".15" r=".75">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>'
+    '<linearGradient id="pane" x1="0" y1="0" x2="1" y2="1">'
+    '<stop offset="0" stop-color="#ffffff" stop-opacity=".08"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></linearGradient>'
+    '<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient>'
+    '<linearGradient id="pod" x1="0" y1="0" x2="1" y2="0">'
+    '<stop offset="0" stop-color="#0f1012"/><stop offset=".2" stop-color="#3c3e43"/><stop offset=".42" stop-color="#5e6167"/>'
+    '<stop offset=".7" stop-color="#2a2c30"/><stop offset="1" stop-color="#18191c"/></linearGradient>'
+    '<linearGradient id="tray" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#4c4f54"/><stop offset="1" stop-color="#6a6d72"/></linearGradient>'
+    '<linearGradient id="drum" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#15171a"/><stop offset=".06" stop-color="#59626c"/><stop offset=".2" stop-color="#7a8591"/>'
+    '<stop offset=".38" stop-color="#4b535c"/><stop offset=".7" stop-color="#23272c"/><stop offset=".86" stop-color="#2f353b"/>'
+    '<stop offset=".93" stop-color="#4a525b"/><stop offset="1" stop-color="#101113"/></linearGradient>'
     '<linearGradient id="card" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#6a6a6c"/><stop offset="1" stop-color="#555557"/></linearGradient>'
-    '<linearGradient id="slate" x1="0" y1="0" x2="0" y2="1">'
-    '<stop offset="0" stop-color="#9ea8b2"/><stop offset=".45" stop-color="#6d7883"/><stop offset="1" stop-color="#4a535d"/></linearGradient>'
     '<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">'
     '<stop offset="0" stop-color="#16c3ff"/><stop offset="1" stop-color="#0a69f5"/></linearGradient>'
     '<linearGradient id="air" x1="0" y1="0" x2="0" y2="1">'
@@ -162,10 +168,16 @@ def lip(x, y, w, h, fill="lip"):
             f'<path d="M{x + h / 2} {y + .3}h{w - h}" stroke="#ffffff" stroke-opacity=".7" stroke-width=".16"/>')
 
 
+CLIPS = itertools.count()
+
+
 def deboss(d, fill="#b8babe"):
-    """A mark pressed into the surface, with a light lower rim and a soft inner shadow."""
-    return (f'<path d="{d}" fill="#ffffff" fill-opacity=".4" transform="translate(0 .2)"/>'
-            f'<path d="{d}" fill="{fill}" filter="url(#inset)"/>')
+    """A mark pressed into the surface: a light rim below it and a crisp shade inside its upper edge."""
+    i = next(CLIPS)
+    return (f'<clipPath id="in{i}"><path d="{d}"/></clipPath>'
+            f'<path d="{d}" fill="#ffffff" fill-opacity=".35" transform="translate(0 .25)"/><path d="{d}" fill="{fill}"/>'
+            f'<path d="{d}" fill="none" stroke="#000000" stroke-opacity=".28" stroke-width=".6" transform="translate(0 .3)" '
+            f'clip-path="url(#in{i})"/>')
 
 
 def glass(x, y, w, h, r):
@@ -214,13 +226,13 @@ def drive(x, y, w, h, fill="alu", base="lip"):
 
 
 def led(cx, cy, color="#30d158"):
-    return (f'<circle cx="{cx}" cy="{cy}" r="1.8" fill="{color}" fill-opacity=".3" filter="url(#soft)"/>'
+    return (f'<circle cx="{cx}" cy="{cy}" r="1.5" fill="{color}" fill-opacity=".25"/>'
             f'<circle cx="{cx}" cy="{cy}" r=".9" fill="{color}"/>')
 
 
 def screw(cx, cy):
-    return (f'<circle cx="{cx}" cy="{cy}" r="1.3" fill="url(#steel)" filter="url(#inset)"/>'
-            f'<path d="M{cx - .7} {cy}h1.4" stroke="#5c5f66" stroke-width=".45"/>')
+    return (deboss(circle(cx, cy, 1.3), "url(#steel)")
+            + f'<path d="M{cx - .7} {cy}h1.4" stroke="#5c5f66" stroke-width=".45"/>')
 
 
 def harddisk(partitions=()):
@@ -229,14 +241,14 @@ def harddisk(partitions=()):
     arm = "M46.6 47.6 35.4 31.6a1.3 1.3 0 0 1 2-1.5l12.8 15.2z"
     label = rr(13.5, 48, 22, 8.6, 1.2)
     return (body(9, 3, 46, 57, 4) + deboss(rr(11.4, 5.4, 41.2, 52.2, 2.6), "#c3c5c9")
-            + f'<path fill-rule="evenodd" d="{ring(32, 25, 19.8, 19)}" fill="#000000" fill-opacity=".25" filter="url(#soft)"/>'
+            + f'<path fill-rule="evenodd" d="{ring(32, 25, 19.8, 19)}" fill="#000000" fill-opacity=".15"/>'
             + f'<path fill-rule="evenodd" d="{platter}" fill="url(#platter)"/>'
             + f'<path fill-rule="evenodd" d="{platter}" fill="url(#sheen2)"/>'
             + "".join(sector(32, 25, 6, 18.4, a0, a1, color) for a0, a1, color in partitions)
             + '<circle cx="32" cy="25" r="4.6" fill="url(#steel)"/><circle cx="32" cy="25" r="1.6" fill="#3a3c41"/>'
             + "".join(f'<circle cx="{32 + 3.1 * c:.2f}" cy="{25 + 3.1 * s:.2f}" r=".45" fill="#5c5f66"/>'
                       for c, s in ((1, 0), (-.5, .866), (-.5, -.866)))
-            + f'<path d="{arm}" fill="#000000" fill-opacity=".3" filter="url(#soft)" transform="translate(.6 .8)"/>'
+            + f'<path d="{arm}" fill="#000000" fill-opacity=".2" transform="translate(.5 .6)"/>'
             + solid(arm, "steel") + '<rect x="34.4" y="29.4" width="2.6" height="1.6" rx=".5" fill="#2c2e33" transform="rotate(50 35.7 30.2)"/>'
             + '<circle cx="47.4" cy="48.4" r="4.4" fill="url(#graphite)"/><circle cx="47.4" cy="48.4" r="1.6" fill="url(#steel)"/>'
             + f'<path d="{label}" fill="url(#plastic)"/>'
@@ -261,7 +273,7 @@ def optical_drive():
 
 def optical_disc():
     d = ring(32, 31, 29.5, 3.7)
-    return (f'<path fill-rule="evenodd" d="{d}" fill="url(#disc)"/>'
+    return (contact(32, 60.6, 22, 1.2, .3) + f'<path fill-rule="evenodd" d="{d}" fill="url(#disc)"/>'
             f'<path fill-rule="evenodd" d="{d}" fill="url(#sheen)"/>'
             f'<path fill-rule="evenodd" d="{ring(32, 31, 29.5, 28.9)}" fill="#9a9da4" fill-opacity=".6"/>'
             f'<path fill-rule="evenodd" d="{ring(32, 31, 14.7, 11.2)}" fill="#c2c4c9"/>'
@@ -271,26 +283,33 @@ def optical_disc():
 
 def sd_card():
     d = "M10 1.2h36.7l7.5 7.5V19h-.8v3.5h.8V60a1.3 1.3 0 0 1-1.3 1.3H10A1.3 1.3 0 0 1 8.7 60V2.5A1.3 1.3 0 0 1 10 1.2z"
-    return (solid(d, "card") + '<rect x="8.1" y="16.3" width=".9" height="2.4" fill="#e4b131"/>'
+    return (contact(31.5, 61.6, 22, 1, .3) + solid(d, "card") + '<rect x="8.1" y="16.3" width=".9" height="2.4" fill="#e4b131"/>'
             + card_label(13.7, 9.2, 35.3, 45.8, 9.5, 44))
 
 
 def laptop():
-    base = "M3.3 46.1h57.4v1.6c0 1.3-1.4 2.3-3.2 2.3h-51c-1.8 0-3.2-1-3.2-2.3z"
-    return (glass(9.5, 16.7, 45.2, 29.6, 1.4) + screen(10.3, 17.6, 43.6, 27.6, .3) + solid(base, "alu")
-            + '<path d="M3.6 46.3h56.8" stroke="#ffffff" stroke-width=".4"/>' + deboss(rr(26.5, 46.2, 11, 1, .5), "#9a9ca0"))
+    deck = "M3.3 46.1h57.4l-.6 1.4H3.9z"
+    front = "M3.9 47.5h56.2c0 1.4-1.4 2.5-3.2 2.5H7.1c-1.8 0-3.2-1.1-3.2-2.5z"
+    return (contact(32, 50.2, 29, 1.2, .45) + solid(rr(9.1, 16.3, 46, 30.2, 1.8), "alu")
+            + glass(9.5, 16.7, 45.2, 29.6, 1.4) + screen(10.3, 17.6, 43.6, 27.6, .3)
+            + f'<path d="{rr(10.3, 17.6, 43.6, 27.6, .3)}" fill="url(#pane)"/>' + '<circle cx="32" cy="17.15" r=".22" fill="#2a3448"/>'
+            + f'<path d="{deck}" fill="#c9cacc"/><path d="M9.6 46.5h44.8" stroke="#2a2b2e" stroke-width=".5"/>'
+            + solid(front, "alu") + '<path d="M3.9 47.55h56.2" stroke="#ffffff" stroke-opacity=".8" stroke-width=".18"/>'
+            + deboss("M27 47.6h10l-.6.9h-8.8z", "#a4a6a9"))
 
 
 def display():
-    return (body(24.5, 46, 15, 12.8, .6, "alu") + '<path d="M24.5 47.3h15" stroke="#8a8c90" stroke-width=".5"/>'
-            + glass(1.5, 11.8, 61, 35.5, .8) + screen(2.5, 12.8, 59, 33.5, .2))
+    foot = "M22.6 57.4h18.8l1.6 1.8H21z"
+    return (contact(32, 59.4, 13, 1, .4) + solid(foot, "alu") + body(24.5, 45.6, 15, 12.6, .5, "alu")
+            + '<path d="M24.6 46.9h14.8" stroke="#000000" stroke-opacity=".3" stroke-width=".25"/>'
+            + solid(rr(1.2, 11.5, 61.6, 36.1, 1.1), "alu") + glass(1.5, 11.8, 61, 35.5, .8) + screen(2.5, 12.8, 59, 33.5, .2)
+            + f'<path d="{rr(2.5, 12.8, 59, 33.5, .2)}" fill="url(#pane)"/>')
 
 
 def phone():
-    keys = "".join(f'<path d="{rr(x, y, .8, h, .35)}" fill="#6d6a66"/>'
-                   for x, y, h in ((17.2, 13, 2.6), (17.2, 17.6, 4.4), (17.2, 23, 4.4), (46, 18, 6.8), (46, 36.4, 4.6)))
-    return (keys + solid(rr(17.9, 3, 28.2, 58, 6), "titanium") + f'<path d="{rr(18.6, 3.7, 26.8, 56.6, 5.3)}" fill="#0a0a0b"/>'
-            + screen(19.5, 4.6, 25, 54.8, 4.4) + f'<path d="{rr(28.4, 6, 7.2, 2.1, 1.05)}" fill="#000000"/>')
+    keys = "".join(f'<path d="{rr(46, y, .8, h, .35)}" fill="url(#alu-dark)"/>' for y, h in ((16.4, 4.4), (23.4, 8.2)))
+    return (keys + handset("alu-dark", 6.2) + '<circle cx="32" cy="7.1" r="1" fill="#000000"/>'
+            + '<circle cx="32.25" cy="6.85" r=".3" fill="#1b2a4a"/>')
 
 
 def ebook():
@@ -298,21 +317,21 @@ def ebook():
                     f'stroke-width="1.2" stroke-linecap="round"/>' for i in range(7))
     paper = rr(18.5, 8, 27, 39, 1.2)
     return (body(14.5, 3.5, 35, 54, 5.2, "graphite")
-            + f'<path d="{paper}" fill="#e9e7e0" filter="url(#inset)"/>' + lines
+            + deboss(paper, "#e9e7e0") + lines
             + '<path d="M21.6 10.6h4M38.4 10.6h4" stroke="#8f8c82" stroke-width=".7" stroke-linecap="round"/>'
             + '<path d="M21.6 44h20.8" stroke="#c9c6bc" stroke-width=".9" stroke-linecap="round"/>'
             + '<path d="M21.6 44h7.6" stroke="#5c5a54" stroke-width=".9" stroke-linecap="round"/>' + deboss(rr(28, 50.5, 8, 1.8, .9), "#3a3c41"))
 
 
 def drawing_tablet():
-    pen = ('<path d="M21.6 46.6 48.4 17.6" stroke="#000000" stroke-opacity=".25" stroke-width="4.4" stroke-linecap="round" filter="url(#soft)"/>'
+    pen = ('<path d="M21.6 46.6 48.4 17.6" stroke="#000000" stroke-opacity=".15" stroke-width="3.6" stroke-linecap="round"/>'
            '<path d="M22 46 48 18" stroke="#c9cbd0" stroke-width="3.6" stroke-linecap="round"/>'
            '<path d="M22 46 48 18" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>'
            '<path d="M22 46l2.4-2.6" stroke="#4a4d53" stroke-width="3.2" stroke-linecap="round"/>')
     area = rr(13, 17.5, 43, 22.5, 2)
     keys = "".join(deboss(rr(6, 18 + i * 5.4, 3.6, 4.2, 1), "#3a3c41") for i in range(4))
     return (body(3, 13, 58, 33, 5, "graphite") + lip(3, 40.5, 58, 5.5, "lip-dark") + keys
-            + f'<path d="{area}" fill="#111214" filter="url(#inset)"/>'
+            + deboss(area, "#111214")
             + "".join(f'<path d="M{x} {y}h{dx}M{x} {y}v{dy}" stroke="#5c5f66" stroke-width=".6" stroke-linecap="round"/>'
                       for x, y, dx, dy in ((15, 19.5, 2, 2), (54, 19.5, -2, 2), (15, 38, 2, -2), (54, 38, -2, -2))) + led(57.6, 17.6, "#5ac8fa") + pen)
 
@@ -342,7 +361,7 @@ def keyboard():
 
 
 def mouse():
-    return (solid(rr(16, 2.2, 32, 56.3, 16), "plastic")
+    return (contact(32, 58.6, 14, 1.3) + solid(rr(16, 2.2, 32, 56.3, 16), "plastic")
             + '<circle cx="32" cy="14.3" r="2.3" fill="url(#platter)"/><circle cx="32" cy="14.3" r="2.3" fill="none" stroke="#8a8c90" stroke-width=".3"/>')
 
 
@@ -351,7 +370,7 @@ def gamepad():
          "c-4.6 2.7-9.3-1.4-7.8-6.6l3.6-12.4C10.4 18.6 13.5 15 20 15z")
     buttons = "".join(deboss(ring(x, y, 2.1, .01), color) for (x, y), color in zip(((45, 21), (49, 25), (45, 29), (41, 25)),
                                           ("#ffd60a", "#ff453a", "#30d158", "#0a84ff")))
-    sticks = "".join(f'<circle cx="{x}" cy="33" r="4.4" fill="#000000" fill-opacity=".3" filter="url(#soft)"/>'
+    sticks = "".join(f'<circle cx="{x}" cy="33" r="4.2" fill="#000000" fill-opacity=".2"/>'
                      f'<circle cx="{x}" cy="32.6" r="3.9" fill="url(#cone)"/>'
                      f'<circle cx="{x}" cy="32.6" r="2.5" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width=".6"/>'
                      for x in (25, 39))
@@ -378,10 +397,10 @@ def headphones(mic=False):
 def speaker():
     def cone(cy, r, dome):
         return (f'<path fill-rule="evenodd" d="{ring(32, cy, r + .3, r)}" fill="#ffffff" fill-opacity=".55"/>'
-                f'<circle cx="32" cy="{cy}" r="{r}" fill="url(#cone)" filter="url(#inset)"/>'
+                + deboss(circle(32, cy, r), "url(#cone)") +
                 f'<circle cx="32" cy="{cy}" r="{dome}" fill="#3b3d42"/>'
                 f'<circle cx="{32 - dome * .3:.2f}" cy="{cy - dome * .3:.2f}" r="{dome * .5:.2f}" fill="#ffffff" fill-opacity=".12"/>')
-    return body(13.7, 4.7, 36.6, 54.6, 1.6, "alu-dark") + cone(15, 6.2, 2.5) + cone(41, 13.3, 4.2)
+    return contact(32, 59.6, 18, 1.2, .4) + body(13.7, 4.7, 36.6, 54.6, 1.6, "alu-dark") + cone(15, 6.2, 2.5) + cone(41, 13.3, 4.2)
 
 
 def webcam():
@@ -390,7 +409,7 @@ def webcam():
             + '<circle cx="32" cy="26.5" r="8.4" fill="url(#steel)"/><circle cx="32" cy="26.5" r="7" fill="#08090b"/>'
             + '<circle cx="32" cy="26.5" r="4.4" fill="url(#lens)"/><circle cx="32" cy="26.5" r="2" fill="#0a1022"/>'
             + '<ellipse cx="30.4" cy="24.8" rx="1.3" ry=".9" fill="#ffffff" fill-opacity=".75"/>'
-            + '<circle cx="44.6" cy="26.5" r="1" fill="#30d158"/><circle cx="44.6" cy="26.5" r="1.8" fill="#30d158" fill-opacity=".25" filter="url(#soft)"/>')
+            + '<circle cx="44.6" cy="26.5" r="1" fill="#30d158"/><circle cx="44.6" cy="26.5" r="1.5" fill="#30d158" fill-opacity=".25"/>')
 
 
 def microphone():
@@ -403,18 +422,26 @@ def microphone():
 
 
 def printer():
-    tray = "M13.2 41.7h37.6l.6 17.8H12.6z"
-    ribs = "".join(f'<path d="M{21.2 + i * 3.6:.1f} 42.6v10" stroke="#4a4d52" stroke-width=".5" stroke-linecap="round"/>'
-                   for i in range(7))
-    return (f'<path d="{rr(16.7, 7.5, 30.6, 12.5, 1)}" fill="#3a3d42"/><rect x="17.7" y="4.2" width="28.6" height="15" fill="#ffffff"/>'
-            + solid(tray, "lip") + ribs + solid(rr(3.8, 18.8, 17, 29.5, 7), "steel") + solid(rr(43.2, 18.8, 17, 29.5, 7), "steel")
-            + body(13, 19.2, 37.8, 22.5, 1.4, "slate") + f'<path d="{rr(13.6, 41.7, 36.8, 2, .6)}" fill="#2c2e33"/>')
+    pod = "M13.8 18.8H9a5.2 5.2 0 0 0-5.2 5.2v18.8A5.2 5.2 0 0 0 9 48h4.8z"
+    grooves = "".join(f'<path d="M{21.9 + i * 4:g} 43v10.4" stroke="#2a2c30" stroke-width=".4" stroke-linecap="round"/>'
+                      f'<path d="M{22.25 + i * 4:g} 43.2v10.2" stroke="#ffffff" stroke-opacity=".18" stroke-width=".2"/>'
+                      for i in range(6))
+    return (contact(32, 59.8, 24, 1.6, .4) + solid("M16 19.4V9a1.5 1.5 0 0 1 1.5-1.5h29A1.5 1.5 0 0 1 48 9v10.4z", "graphite")
+            + '<path d="M17.5 3.8h29v15.6h-29z" fill="url(#paper)"/>'
+            + f'<path d="{pod}" fill="url(#pod)"/><path d="{pod}" fill="url(#bevel)"/>'
+            + f'<g transform="matrix(-1 0 0 1 64 0)"><path d="{pod}" fill="url(#pod)"/><path d="{pod}" fill="url(#bevel)"/></g>'
+            + solid("M13.4 39h37.2l1.2 20.4H12.2z", "graphite")
+            + '<path d="M14.5 39.6h35l1 17.4H13.5z" fill="url(#tray)"/>' + grooves
+            + solid(rr(12.2, 56.8, 39.6, 2.8, .9), "graphite")
+            + '<path d="M13 56.95h38" stroke="#ffffff" stroke-opacity=".25" stroke-width=".2"/>'
+            + f'<path d="{rr(13.5, 19, 37, 22.4, 1.4)}" fill="url(#drum)"/><path d="{rr(13.5, 19, 37, 22.4, 1.4)}" fill="url(#side)"/>'
+            + '<path d="M14.6 19.25h34.8" stroke="#ffffff" stroke-opacity=".35" stroke-width=".2"/>')
 
 
 def scanner():
     bed = "M4.7 23.8h54.6l-.9 12.2H5.6z"
     glass_ = "M7.2 25.4h49.6l-.7 9H7.9z"
-    return (solid("M7 15.3h50l6.3 8.5H.7z", "alu") + f'<path d="{bed}" fill="#f4f6f8"/>'
+    return (contact(31.5, 48.8, 30, 1.3, .4) + solid("M7 15.3h50l6.3 8.5H.7z", "alu") + f'<path d="{bed}" fill="#f4f6f8"/>'
             + f'<path d="{glass_}" fill="url(#crystal)" fill-opacity=".55"/>'
             + body(1.3, 36, 60.4, 12.5, 1.5, "alu") + deboss(rr(55.4, 40, 3.2, 2.4, .4), "#b8babe"))
 
@@ -433,7 +460,7 @@ def battery():
 
 
 def bluetooth():
-    return (f'<path d="{rr(6.3, 6.3, 51, 51, 11.5)}" fill="url(#tile)"/>'
+    return (contact(32, 57.8, 24, 1, .25) + f'<path d="{rr(6.3, 6.3, 51, 51, 11.5)}" fill="url(#tile)"/>'
             '<path d="M22 25 42.3 40.6 32 49.8V14.3l10.3 9.2L22 39.3" fill="none" stroke="#ffffff" stroke-width="2.4" '
             'stroke-linecap="round" stroke-linejoin="round"/>')
 
@@ -484,18 +511,18 @@ def network_card():
 
 def media_cf():
     pins = '<path d="M10.2 9.1h43.3" stroke="#232325" stroke-width="1.3" stroke-dasharray=".35 .3"/>'
-    return (pins + body(2.7, 9.6, 58.3, 47.4, .9, "card") + f'<path d="{rr(6, 10.4, 52, 45.4, .8)}" fill="#7c7c7e"/>'
+    return (contact(32, 57.3, 28, 1, .3) + pins + body(2.7, 9.6, 58.3, 47.4, .9, "card") + f'<path d="{rr(6, 10.4, 52, 45.4, .8)}" fill="#7c7c7e"/>'
             + card_label(7.3, 11.3, 49, 41.5, 9.7, 32))
 
 
 def media_ms():
-    return solid("M22.7 1.3h23v60H18.7V9.1z", "card") + card_label(22.8, 18.7, 18.9, 44, 9.6, 32.3)
+    return contact(32, 61.6, 13, 1, .3) + solid("M22.7 1.3h23v60H18.7V9.1z", "card") + card_label(22.8, 18.7, 18.9, 44, 9.6, 32.3)
 
 
 def media_sm():
     pad = rr(13, 7.8, 37.8, 23, 2.5)
     lines = "".join(f'<path d="M{16 + i * 3.1:.1f} 9.6v19.4" stroke="#a88a3e" stroke-width=".35"/>' for i in range(11))
-    return (solid("M9.6 1H50l5.7 5.7v54.6H8.3V2.3A1.3 1.3 0 0 1 9.6 1z", "card")
+    return (contact(32, 61.6, 23, 1, .3) + solid("M9.6 1H50l5.7 5.7v54.6H8.3V2.3A1.3 1.3 0 0 1 9.6 1z", "card")
             + f'<path d="{pad}" fill="url(#gold)"/>' + lines
             + '<path d="M14 21c8-4 14 3 22-1s10-2 14-1M14 24c8-4 14 3 22-1s10-2 14-1" fill="none" stroke="#a88a3e" stroke-width=".35"/>'
             + card_label(13.8, 41.2, 36.2, 22, 9.6, 31.8))
@@ -507,7 +534,7 @@ def dialpad():
 
 
 def touchpad():
-    return body(4, 13, 56, 36, 5) + f'<path d="{rr(6.4, 15.4, 51.2, 26.6, 3.4)}" fill="#e2e4e7" filter="url(#inset)"/>' + lip(4, 43, 56, 6)
+    return body(4, 13, 56, 36, 5) + deboss(rr(6.4, 15.4, 51.2, 26.6, 3.4), "#e2e4e7") + lip(4, 43, 56, 6)
 
 
 def touchscreen():
@@ -524,7 +551,7 @@ def tvremote():
 
 
 def player():
-    return (body(16.2, 4.2, 31.6, 56.6, 4, "graphite") + glass(17, 5, 30, 55, 3.4) + screen(18.7, 13, 26.6, 39, 0)
+    return (contact(32, 61, 14, 1.1) + body(16.2, 4.2, 31.6, 56.6, 4, "graphite") + glass(17, 5, 30, 55, 3.4) + screen(18.7, 13, 26.6, 39, 0)
             + home(56, 2.4))
 
 
@@ -540,7 +567,7 @@ def jack(pins):
     socket = rr(32 - w / 2, 20, w, 22, 2)
     contacts = "".join(f'<rect x="{32 - (pins - 1) * 1.1 + i * 2.2 - .45:.2f}" y="21.6" width=".9" height="7" fill="url(#gold)"/>'
                        for i in range(pins))
-    return (body(10, 5, 44, 54, 6, "plastic") + f'<path d="{socket}" fill="#151618" filter="url(#inset)"/>' + contacts
+    return (body(10, 5, 44, 54, 6, "plastic") + deboss(socket, "#151618") + contacts
             + f'<rect x="{32 - w / 4:.1f}" y="38" width="{w / 2:.1f}" height="4" fill="#2a2c31"/>' + screw(32, 11) + screw(32, 53))
 
 
@@ -551,8 +578,11 @@ def television():
 
 def volume(fill, base, mark, port=True):
     """A macOS volume: a tall body with cylindrical sides on a rounded base, `mark` pressed into its face."""
-    led = '<ellipse cx="49.6" cy="56" rx="1.2" ry=".8" fill="#ffffff"/>' if port else ""
-    return body(9.6, 4.5, 44.8, 50, 3.8, fill) + lip(9.6, 52.6, 44.8, 6.8, base) + mark + led
+    face = rr(9.6, 4.5, 44.8, 50, 3.8)
+    led = ('<ellipse cx="49.6" cy="56.2" rx="1.25" ry=".85" fill="#000000" fill-opacity=".18"/>'
+           '<ellipse cx="49.6" cy="56" rx="1.2" ry=".8" fill="#ffffff"/>') if port else ""
+    return (contact(32, 59.4, 24, 1.6) + solid(face, fill) + f'<path d="{face}" fill="url(#face)"/>' + mark
+            + lip(9.6, 52.6, 44.8, 6.8, base) + led)
 
 
 def internal_disk():
@@ -576,8 +606,8 @@ def card_label(x, y, w, h, band, cx):
     """The label of a memory card or floppy: pale, with a yellow band and the white arrow that points inward."""
     top = f"M{x} {y + band}V{y + .9}a.9.9 0 0 1 .9-.9h{w - 1.8:g}a.9.9 0 0 1 .9.9V{y + band}z"
     t = y + band / 2 - 2.7
-    return (f'<path d="{rr(x - 1.4, y - 1.4, w + 2.8, h + 2.8, 1.6)}" fill="#3e3e40" filter="url(#inset)"/>'
-            f'<path d="{rr(x, y, w, h, .9)}" fill="#e2e2e2"/><path d="{top}" fill="#e4b131"/>'
+    return (deboss(rr(x - 1.4, y - 1.4, w + 2.8, h + 2.8, 1.6), "#3e3e40")
+            + f'<path d="{rr(x, y, w, h, .9)}" fill="#e2e2e2"/><path d="{top}" fill="#e4b131"/>'
             f'<path d="M{cx} {t:g}l2.8 5.4h-5.6z" fill="#ffffff" stroke="#ffffff" stroke-width=".5" stroke-linejoin="round"/>')
 
 
@@ -585,13 +615,13 @@ def air_disk():
     wifi = ('<g fill="none" stroke="#ffffff" stroke-width="3.3" stroke-linecap="round">'
             '<path d="M16.4 18.4a22 22 0 0 1 31.2 0M21.2 23.2a15.2 15.2 0 0 1 21.6 0"/></g>'
             '<path d="M27 29.2a7.1 7.1 0 0 1 10 0L32 34.2z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>')
-    return (body(5.7, 2.3, 52.5, 50, 3, "alu") + lip(5.7, 49.8, 52.5, 9.4, "lip-white")
+    return (contact(32, 59.4, 25, 1.4) + body(5.7, 2.3, 52.5, 50, 3, "alu") + lip(5.7, 49.8, 52.5, 9.4, "lip-white")
             + f'<path d="{rr(7.3, 3.7, 49.4, 37.1, 2)}" fill="url(#air)"/><path d="{rr(7.3, 3.7, 49.4, 37.1, 2)}" fill="url(#bevel)"/>'
             + wifi + led(48.2, 54.6))
 
 
 def airport():
-    return (solid(rr(8.6, 27.2, 46.8, 10, 2.6), "plastic") + body(8, 34.4, 48, 10.6, 2.4, "plastic")
+    return (contact(32, 45.2, 24, 1.2, .4) + solid(rr(8.6, 27.2, 46.8, 10, 2.6), "plastic") + body(8, 34.4, 48, 10.6, 2.4, "plastic")
             + '<path d="M10 44.9h44" stroke="#000000" stroke-opacity=".18" stroke-width=".3"/>'
             + '<path d="M9.4 34.5h45.2" stroke="#000000" stroke-opacity=".35" stroke-width=".18"/>'
             + '<path d="M9.4 34.75h45.2" stroke="#ffffff" stroke-opacity=".9" stroke-width=".18"/>'
@@ -601,6 +631,27 @@ def airport():
 def home(cy, r):
     return (f'<circle cx="32" cy="{cy}" r="{r}" fill="url(#cone)"/>'
             f'<path d="{rr(31.1, cy - .9, 1.8, 1.8, .4)}" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width=".25"/>')
+
+
+def contact(cx, cy, rx, ry, opacity=.35):
+    """The soft contact shadow where an object meets the desk: a radial fade, no filter."""
+    d = f"M{cx - rx:g} {cy:g}a{rx:g} {ry:g} 0 1 0 {2 * rx:g} 0a{rx:g} {ry:g} 0 1 0-{2 * rx:g} 0z"
+    return f'<path d="{d}" fill="url(#contact)" fill-opacity="{opacity}"/>'
+
+
+def handset(frame, inner):
+    """A current all-screen phone seen from the front: metal frame, thin even bezel, glass screen."""
+    return (contact(32, 61, 13, 1.1) + solid(rr(17.9, 3, 28.2, 58, inner + .7), frame)
+            + f'<path d="{rr(18.25, 3.35, 27.5, 57.3, inner + .35)}" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width=".18"/>'
+            + f'<path d="{rr(18.6, 3.7, 26.8, 56.6, inner)}" fill="#050506"/>' + screen(19.5, 4.6, 25, 54.8, inner - .9)
+            + f'<path d="{rr(19.5, 4.6, 25, 54.8, inner - .9)}" fill="url(#pane)"/>')
+
+
+def iphone():
+    keys = "".join(f'<path d="{rr(x, y, .8, h, .35)}" fill="url(#titanium)"/>'
+                   for x, y, h in ((17.2, 13, 2.6), (17.2, 17.6, 4.4), (17.2, 23, 4.4), (46, 18, 6.8), (46, 36.4, 4.6)))
+    return (keys + handset("titanium", 5.3) + f'<path d="{rr(28.4, 6, 7.2, 2.1, 1.05)}" fill="#000000"/>'
+            + '<circle cx="34.3" cy="7.05" r=".45" fill="#1b2a4a"/>')
 
 
 FLAME = "M8 2.5c.4 2.6 3.8 4.2 3.8 7.4a3.8 3.8 0 0 1-7.6 0c0-1.5.7-2.5 1.6-3.3.1 1.3.6 2 1.3 2.3C6.8 6.9 7.2 4.7 8 2.5z"
@@ -672,7 +723,7 @@ def server():
                    f'<rect x="{x0 + i * 3 + .8:.1f}" y="39.6" width="1" height=".7" fill="#3a86cf"/>'
                    for x0 in (6.5, 36.5) for i in range(7))
     leds = "".join(f'<circle cx="32" cy="{40 + i * 1.3:.1f}" r=".35" fill="#3a9cff"/>' for i in range(11))
-    return (solid("M8.5 11.3h47l6.2 18.9H2.3z", "alu") + body(1.5, 30, 61, 25.8, .8, "alu")
+    return (contact(32, 56.1, 30, 1.2, .4) + solid("M8.5 11.3h47l6.2 18.9H2.3z", "alu") + body(1.5, 30, 61, 25.8, .8, "alu")
             + deboss(rr(15.5, 32.6, 7.5, 2.5, .3), "#2c2e33") + deboss(rr(41, 32.6, 7.5, 2.5, .3), "#2c2e33")
             + '<path d="M2 37.4h60" stroke="#8a8c90" stroke-width=".4"/>'
             + f'<path d="{rr(6, 38.1, 21.9, 16.8, .4)}" fill="#3a3c41"/><path d="{rr(36, 38.1, 21.9, 16.8, .4)}" fill="#3a3c41"/>'
@@ -685,26 +736,26 @@ def globe():
     nodes = ((38.3, 19.4), (24.6, 25.8), (39.4, 38.2), (25.7, 44.6), (50, 30.5), (14, 33.5), (23.7, 12.1))
     stars = "".join(f'<circle cx="{x}" cy="{y}" r=".25" fill="#ffffff" fill-opacity=".7"/>'
                     for x, y in ((20, 22), (27, 17), (42, 35), (35, 46), (14, 38), (50, 30), (28, 39), (40, 14), (31, 53)))
-    glow = "".join(f'<circle cx="{x}" cy="{y}" r="2.2" fill="#8fd0ff" fill-opacity=".7" filter="url(#soft)"/>'
+    glow = "".join(f'<circle cx="{x}" cy="{y}" r="1.8" fill="#8fd0ff" fill-opacity=".35"/>'
                    f'<circle cx="{x}" cy="{y}" r="1" fill="#ffffff"/>' for x, y in nodes)
-    return ('<clipPath id="sphere"><circle cx="32" cy="32" r="27.2"/></clipPath>'
+    return (contact(32, 59.6, 18, 1.4, .3) + '<clipPath id="sphere"><circle cx="32" cy="32" r="27.2"/></clipPath>'
             '<circle cx="32" cy="32" r="27.2" fill="url(#globe)"/><g clip-path="url(#sphere)">' + stars
-            + f'<g fill="none" stroke="#5fb4ff" stroke-width="1.8" stroke-opacity=".55" filter="url(#soft)">{arcs}</g>'
+            + f'<g fill="none" stroke="#5fb4ff" stroke-width="1.6" stroke-opacity=".3">{arcs}</g>'
             + f'<g fill="none" stroke="#cfeaff" stroke-width=".6">{arcs}</g>' + glow + '</g>'
 )
 
 
 def floppy():
     recess = "M9.2 1h38.3v19.3a1.5 1.5 0 0 1-1.5 1.5H10.7a1.5 1.5 0 0 1-1.5-1.5z"
-    return (solid("M4.3 1h52.9l3.6 3.6v55.7a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z", "card")
-            + f'<path d="{recess}" fill="#4a4a4c" filter="url(#inset)"/>' + body(18.7, 1, 28.8, 20, .6, "alu")
+    return (contact(32, 61.6, 28, 1, .3) + solid("M4.3 1h52.9l3.6 3.6v55.7a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z", "card")
+            + deboss(recess, "#4a4a4c") + body(18.7, 1, 28.8, 20, .6, "alu")
             + f'<path d="{rr(35, 3.7, 7.5, 14.8, .4)}" fill="#59595b"/>'
             + card_label(11.7, 28.5, 41, 34, 10.3, 32)
             + deboss(rr(5, 54.7, 3, 2.6, .3), "#2a2a2c") + deboss(rr(56.3, 54.7, 3, 2.6, .3), "#2a2a2c"))
 
 
 def picture():
-    return (body(5, 11, 54, 42, 4, "plastic") + f'<path d="{rr(9.5, 15.5, 45, 33, 1.6)}" fill="#d5d8de" filter="url(#inset)"/>'
+    return (body(5, 11, 54, 42, 4, "plastic") + deboss(rr(9.5, 15.5, 45, 33, 1.6), "#d5d8de")
             + '<circle cx="43" cy="24" r="3.6" fill="#c0c4cb"/>'
             + '<path d="M9.5 46.9 22 31l8 10 6-7 18.5 13.4v-.3a1.6 1.6 0 0 1-1.6 1.6H11.1z" fill="#aeb2ba"/>')
 
@@ -730,7 +781,7 @@ DEVICES = {
     "drive-optical": optical_drive, "drive-removable-media": removable_disk, "ebook-reader": ebook,
     "input-gaming": gamepad, "input-keyboard": keyboard, "input-mouse": mouse, "input-tablet": drawing_tablet,
     "media-flash": sd_card, "media-optical": optical_disc, "media-removable": removable_disk,
-    "microphone": microphone, "phone": phone, "printer": printer, "scanner": scanner, "video-display": display,
+    "microphone": microphone, "phone": phone, "phone-apple-iphone": iphone, "printer": printer, "scanner": scanner, "video-display": display,
     "audio-input-microphone": microphone, "audio-speakers": speaker, "auth-sim": sim, "battery": battery,
     "camera-photo": camera_photo, "camera-video": camera_video, "computer-laptop": laptop, "cpu": cpu,
     "device-harddisk-usb": external_disk, "drive-harddisk-usb": external_disk,
@@ -759,8 +810,10 @@ def discs(glyph, label):
 
 
 def wrap(art):
+    # a device drawn with its own contact shadow needs no blur filter
+    drop = "" if "url(#contact)" in art else ' filter="url(#drop)"'
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">'
-            f'<defs>{DEFS}</defs><g filter="url(#drop)">{art}</g></svg>\n')
+            f'<defs>{DEFS}</defs><g{drop}>{art}</g></svg>\n')
 
 
 def places():
