@@ -26,7 +26,7 @@ def clean_symbolic(svg, uid):
 
 
 icons = []
-for size in ("symbolic", "scalable", "16x16"):
+for size in ("symbolic", "scalable"):
     base = os.path.join(THEME, size)
     if not os.path.isdir(base):
         continue
@@ -34,7 +34,7 @@ for size in ("symbolic", "scalable", "16x16"):
         d = os.path.join(base, ctx)
         for fn in sorted(os.listdir(d)):
             p = os.path.join(d, fn)
-            name, ext = os.path.splitext(fn)
+            name = os.path.splitext(fn)[0]
             link = os.readlink(p) if os.path.islink(p) else None
             item = {"n": name, "s": size, "c": ctx, "b": os.path.getsize(os.path.realpath(p))}
             if link:
@@ -44,16 +44,11 @@ for size in ("symbolic", "scalable", "16x16"):
                 item["v"] = clean_symbolic(raw.decode("utf-8"), f"i{len(icons)}")
                 item["k"] = 1 if re.search(r"#(33d17a|ff7800|e01b24|ed333b)", item["v"], re.I) else 0
             else:
-                mime = "image/svg+xml" if ext == ".svg" else "image/png"
-                item["u"] = f"data:{mime};base64," + base64.b64encode(raw).decode()
+                item["u"] = "data:image/svg+xml;base64," + base64.b64encode(raw).decode()
             icons.append(item)
 
-# sources in src/
-FULLCOLOR = os.path.join(ROOT, "src", "fullcolor")
-sources = sorted(f.replace(".source.svg", "") for f in os.listdir(FULLCOLOR)) if os.path.isdir(FULLCOLOR) else []
-
 version = re.search(r"version\s*:\s*'([^']+)'", open(os.path.join(ROOT, "meson.build")).read()).group(1)
-data = {"icons": icons, "sources": sources, "version": version}
+data = {"icons": icons, "version": version}
 
 tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon-map.template.html"), encoding="utf-8").read()
 html = tpl.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))

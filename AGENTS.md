@@ -62,7 +62,6 @@ a la sesión.
 | `tools/color/appicons.py` | placa de las seis apariencias y borde de luz detrás del ícono de una app | sí |
 | `tools/color/thirdparty.py` | placa para el ícono propio de cada app, desde su SVG (matiz por lóbulos); salida en un tema del usuario, nunca en el repo | sí |
 | `tools/color/devices.py` | dispositivos, papelera, red e íconos de estado: materiales comunes y una función por objeto (`DEVICES`, `places()`, `status()`) | sí |
-| `src/symbolic/` | fuente de Adwaita de los 5 símbolos de marca que no se redibujan | solo para borrar |
 | `tools/symbols/` | importador de MacTahoe, exportador y generador de `battery-percent-*` | sí |
 | `tools/color/build.py` | carpetas, tipos de archivo y dispositivos (`FOLDERS`, `FOLDER_COLORS`, `MIMETYPES`, `CODE`; dispositivos en `devices.py`); copia `src/apps/` tal cual | sí |
 | `docs/` | mapa de íconos (generado) | no: se regenera |

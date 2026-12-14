@@ -67,7 +67,6 @@ section.grp > h2 .n { margin-left: auto; font-family: var(--f-mono); font-size: 
 .tile:hover { background: var(--accent-soft) }
 .tile .ic { width: var(--icon); height: var(--icon); display: grid; place-items: center }
 .tile .ic svg, .tile .ic img { width: 100%; height: 100%; display: block }
-.tile .ic img.px { image-rendering: pixelated }
 .tile .nm { font-family: var(--f-mono); font-size: .66rem; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; max-width: 100% }
 .tile .tag { font-size: .6rem; font-family: var(--f-mono); color: var(--accent) }
 body.bg-dark .tile { background: var(--tile-dark); color: #eceeed }
@@ -86,7 +85,7 @@ thead th { position: sticky; top: 0; background: var(--surface); font-size: .72r
 td.c { text-align: center }
 td .mini { width: 20px; height: 20px; display: inline-block; vertical-align: middle }
 td .mini svg, td .mini img { width: 100%; height: 100% }
-.y { color: var(--ok); font-weight: 700 } .no { color: var(--bad) }
+.no { color: var(--bad) }
 .breakdown { display: grid; gap: 6px }
 .brow { display: grid; grid-template-columns: 170px 1fr 48px; gap: 10px; align-items: center; font-size: .82rem }
 .brow .track { height: 10px; background: var(--bg); border-radius: 3px; overflow: hidden; display: flex }
@@ -115,7 +114,7 @@ dialog::backdrop { background: rgba(0,0,0,.4) }
 <header class="wrap top">
   <div>
     <h1>Malaysia Icon Map</h1>
-    <p class="sub">Mapa completo del directorio <code>Malaysia/</code> del repositorio <code>malaysia-icon-theme</code> (versión <span id="ver"></span>, basado en Adwaita 51.0). Cada ícono aparece en su conjunto (<code>symbolic</code>, <code>scalable</code>, <code>16x16</code>) y contexto. Toca un ícono para ver su ruta y sus variantes en otros conjuntos.</p>
+    <p class="sub">Mapa completo del directorio <code>Malaysia/</code> del repositorio <code>malaysia-icon-theme</code> (versión <span id="ver"></span>, basado en Adwaita 51.0). Cada ícono aparece en su conjunto (<code>symbolic</code> o <code>scalable</code>) y contexto. Toca un ícono para ver su ruta y sus variantes en otros conjuntos.</p>
   </div>
   <div class="stats" id="stats"></div>
 </header>
@@ -138,10 +137,10 @@ dialog::backdrop { background: rgba(0,0,0,.4) }
 <div class="wrap" style="padding-block: 0 60px">
   <div class="cov" id="cov">
     <h2>Análisis de cobertura</h2>
-    <p>Íconos a color (<code>scalable</code>) cruzados con su versión PNG <code>16x16</code>, su versión <code>-symbolic</code> y su archivo fuente en <code>src/fullcolor</code>. Sirve para detectar huecos antes de rediseñar.</p>
+    <p>Íconos a color (<code>scalable</code>) cruzados con su versión <code>-symbolic</code>. Sirve para detectar huecos antes de rediseñar.</p>
     <div class="legend" id="legend"></div>
     <div class="breakdown" id="breakdown"></div>
-    <div class="tbl"><table><thead><tr><th>Nombre</th><th>Contexto</th><th>scalable</th><th>16x16</th><th>symbolic</th><th>fuente src</th></tr></thead><tbody id="covBody"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Nombre</th><th>Contexto</th><th>scalable</th><th>symbolic</th></tr></thead><tbody id="covBody"></tbody></table></div>
   </div>
 </div>
 
@@ -151,9 +150,9 @@ dialog::backdrop { background: rgba(0,0,0,.4) }
 const DATA = /*__DATA__*/null;
 const icons = DATA.icons;
 document.getElementById("ver").textContent = DATA.version;
-const SETS = ["symbolic", "scalable", "16x16"].filter(s => icons.some(i => i.s === s));
-const SET_LABEL = { symbolic: "Symbolic", scalable: "Scalable (color)", "16x16": "16×16 PNG" };
-const SET_COLOR = { symbolic: "var(--accent)", scalable: "var(--ok)", "16x16": "var(--warn)" };
+const SETS = ["symbolic", "scalable"].filter(s => icons.some(i => i.s === s));
+const SET_LABEL = { symbolic: "Symbolic", scalable: "Scalable (color)" };
+const SET_COLOR = { symbolic: "var(--accent)", scalable: "var(--ok)" };
 const state = { set: "all", ctx: "all", q: "" };
 try { Object.assign(state, JSON.parse(localStorage.getItem("iconmap") || "{}"), { q: "" }) } catch (e) {}
 const save = () => { try { localStorage.setItem("iconmap", JSON.stringify({ set: state.set, ctx: state.ctx })) } catch (e) {} };
@@ -163,7 +162,7 @@ const byBase = {};
 icons.forEach((it, i) => { it.i = i; (byBase[base(it.n)] ||= []).push(it) });
 const fmtKB = b => (b / 1024).toFixed(1) + " KB";
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function art(it) { return it.v ? it.v : `<img alt="" loading="lazy" class="${it.s === "16x16" ? "px" : ""}" src="${it.u}">`; }
+function art(it) { return it.v ? it.v : `<img alt="" loading="lazy" src="${it.u}">`; }
 
 // stats
 const ctxs = [...new Set(icons.map(i => i.c))].sort();
@@ -171,7 +170,7 @@ const st = document.getElementById("stats");
 const uniq = new Set(icons.map(i => base(i.n))).size;
 const cards = [["Archivos de ícono", icons.length, `${uniq} nombres base`]]
   .concat(SETS.map(s => { const l = icons.filter(i => i.s === s); return [SET_LABEL[s], l.length, `${new Set(l.map(i => i.c)).size} contextos`] }))
-  .concat([["Fuentes src/fullcolor", DATA.sources.length, ".source.svg"], ["Contextos", ctxs.length, "actions, status, …"]]);
+  .concat([["Contextos", ctxs.length, "actions, status, …"]]);
 st.innerHTML = cards.map(([a, b, c]) => `<div class="stat"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
 
 // segmented set filter
@@ -209,16 +208,13 @@ function render() {
 document.getElementById("main").onclick = e => { const b = e.target.closest(".tile"); if (b) openDlg(icons[+b.dataset.i]) };
 
 function openDlg(it) {
-  const ext = it.s === "16x16" ? "png" : "svg";
-  const path = `Malaysia/${it.s}/${it.c}/${it.n}.${ext}`;
+  const path = `Malaysia/${it.s}/${it.c}/${it.n}.svg`;
   const sib = (byBase[base(it.n)] || []).filter(x => x !== it);
-  const src = DATA.sources.includes(base(it.n));
   document.getElementById("dlgBody").innerHTML = `
     <div class="hero">${[16, 32, 64, 128].map(s => `<span class="ic" style="width:${s}px;height:${s}px">${art(it)}</span>`).join("")}</div>
     <h3>${esc(it.n)}</h3>
     <dl><dt>Ruta</dt><dd>${path}</dd><dt>Conjunto</dt><dd>${SET_LABEL[it.s]}</dd><dt>Contexto</dt><dd>${it.c}</dd>
-    <dt>Peso</dt><dd>${fmtKB(it.b)}</dd>${it.l ? `<dt>Enlace</dt><dd>symlink → ${esc(it.l)}</dd>` : ""}
-    <dt>Fuente</dt><dd>${src ? `src/fullcolor/${base(it.n)}.source.svg` : it.s === "symbolic" ? "src/symbolic/core.svg o exportado legacy" : "—"}</dd></dl>
+    <dt>Peso</dt><dd>${fmtKB(it.b)}</dd>${it.l ? `<dt>Enlace</dt><dd>symlink → ${esc(it.l)}</dd>` : ""}</dl>
     ${sib.length ? `<div><div style="font-size:.8rem;color:var(--muted);margin-bottom:6px">Variantes relacionadas (${sib.length})</div><div class="row">${sib.map(x => `<button class="btn" data-i="${x.i}" style="display:inline-flex;gap:6px;align-items:center"><span class="ic" style="width:16px;height:16px;display:inline-block">${art(x)}</span>${x.s}/${esc(x.n)}</button>`).join("")}</div></div>` : ""}
     <div class="row"><button class="btn pri" id="cp">Copiar nombre</button><button class="btn" id="cpPath">Copiar ruta</button><button class="btn" id="cls">Cerrar</button></div>`;
   const d = document.getElementById("dlg");
@@ -242,13 +238,12 @@ document.getElementById("dlg").addEventListener("click", e => { if (e.target.id 
     return `<div class="brow"><span class="mono">${c}</span><span class="track">${n.map((v, k) => `<i title="${SETS[k]}: ${v}" style="width:${v / max * 100}%;background:${SET_COLOR[SETS[k]]}"></i>`).join("")}</span><b>${tot}</b></div>`;
   }).join("");
   const color = icons.filter(i => i.s === "scalable");
-  const names = [...new Set(color.map(i => i.n).concat(icons.filter(i => i.s === "16x16").map(i => i.n)))].sort();
+  const names = [...new Set(color.map(i => i.n))].sort();
   const mark = (x) => x ? `<span class="mini">${art(x)}</span>` : `<span class="no">✕</span>`;
   document.getElementById("covBody").innerHTML = names.map(n => {
-    const sc = icons.find(i => i.s === "scalable" && i.n === n), px = icons.find(i => i.s === "16x16" && i.n === n);
+    const sc = icons.find(i => i.s === "scalable" && i.n === n);
     const sy = icons.find(i => i.s === "symbolic" && i.n === n + "-symbolic");
-    const src = DATA.sources.includes(n);
-    return `<tr><td class="mono">${n}</td><td>${(sc || px).c}</td><td class="c">${mark(sc)}</td><td class="c">${mark(px)}</td><td class="c">${mark(sy)}</td><td class="c">${src ? '<span class="y">✓</span>' : '<span class="no">✕</span>'}</td></tr>`;
+    return `<tr><td class="mono">${n}</td><td>${sc.c}</td><td class="c">${mark(sc)}</td><td class="c">${mark(sy)}</td></tr>`;
   }).join("");
 })();
 render();
