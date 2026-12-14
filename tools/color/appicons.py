@@ -98,19 +98,6 @@ def colors(appearance, hue, chroma, tint):
     return dict(plate=(oklch(.239, 0, 0), oklch(.173, 0, 0)), opacity=(1, 1), light=white(.3, .165), outline=None)
 
 
-def corner_angles():
-    """(x, angle of the edge from vertical) along BODY's top left corner."""
-    p0, p1, p2, p3 = (100, 300), (100, 185), (170, 100), (300, 100)
-    out = []
-    for i in range(21):
-        t = i / 20
-        bezier = lambda a, b, c, d: (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d
-        slope = lambda a, b, c, d: 3 * (1 - t) ** 2 * (b - a) + 6 * (1 - t) * t * (c - b) + 3 * t ** 2 * (d - c)
-        dx, dy = slope(p0[0], p1[0], p2[0], p3[0]), slope(p0[1], p1[1], p2[1], p3[1])
-        out.append((bezier(p0[0], p1[0], p2[0], p3[0]), math.degrees(math.acos(abs(dx) / math.hypot(dx, dy)))))
-    return out
-
-
 def light_strength(angle):
     return math.exp(-(angle / LIGHT_REACH) ** LIGHT_SHARPNESS)
 

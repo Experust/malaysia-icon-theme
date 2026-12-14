@@ -18,8 +18,8 @@ and in this repository's git log up to commit 75a7cc2.
 - Redraw folders and file types after macOS Finder: 50 folders plus 11 tag colors, 235
   file types in four styles (tile, page, zip, text), and object drawings for the trash,
   network, avatar and image status icons. No Adwaita full-color source is left.
-- Redraw the remaining 403 Adwaita symbols after SF Symbols, plus mirrored -rtl copies;
-  only five brand symbols stay Adwaita's.
+- Take the symbolic icons from MacTahoe-icon-theme (GPL-3), without its drawings of
+  Apple's logo and app marks; those names resolve through Adwaita.
 - Add 39 device icons: cameras, CPU, memory, network gear, jacks, memory cards,
   disc variants, partitions, remote, touchpad, touchscreen, TV and their aliases.
 - Add Malaysia-Dark, a child theme with dark folders and app icons, and a
