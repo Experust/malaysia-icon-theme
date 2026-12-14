@@ -35,6 +35,10 @@ class PlateRule(unittest.TestCase):
         renamed = thirdparty.suffix_ids('<g id="a"><path fill="url(#a)"/><use href="#a"/><path fill="#fff" id="b"/></g>', "-s")
         self.assertEqual(renamed, '<g id="a-s"><path fill="url(#a-s)"/><use href="#a-s"/><path fill="#fff" id="b-s"/></g>')
 
+    def test_an_id_that_is_part_of_an_attribute_name_leaves_the_name_alone(self):
+        renamed = thirdparty.suffix_ids('<g id="d"><path id="u" fill="url(#d)"/><use id="e" href="#e"/></g>', "-s")
+        self.assertEqual(renamed, '<g id="d-s"><path id="u-s" fill="url(#d-s)"/><use id="e-s" href="#e-s"/></g>')
+
 
 if __name__ == "__main__":
     unittest.main()

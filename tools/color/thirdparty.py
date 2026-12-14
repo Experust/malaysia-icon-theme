@@ -110,10 +110,7 @@ def converter(appearance, accent):
 
 def suffix_ids(text, suffix):
     ids = set(re.findall(r'\bid="([^"]+)"', text))
-    rename = lambda m: m[0].replace(m[1], m[1] + suffix) if m[1] in ids else m[0]
-    for pattern in (r'\bid="([^"]+)"', r"url\(#([^)]+)\)", r'href="#([^"]+)"'):
-        text = re.sub(pattern, rename, text)
-    return text
+    return re.sub(r'(\bid="|url\(#|href="#)([^")]+)', lambda m: m[0] + suffix if m[2] in ids else m[0], text)
 
 
 def nested(text, x, y, width, height):
