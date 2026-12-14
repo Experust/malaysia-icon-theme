@@ -39,7 +39,7 @@ python3 tools/symbols/battery_percent.py                         # battery-perce
 python3 tools/symbols/export.py                                  # src/malaysia-symbolic → Malaysia/symbolic
 ```
 
-The importer drops editor metadata and skips Apple's logo. `export.py` turns the 16 px stroke
+The importer drops editor metadata and skips the drawings of Apple's logo and app marks. `export.py` turns the 16 px stroke
 sources into filled outlines, because GTK recolors a symbolic icon's fill and ignores its stroke.
 To keep part of a symbol in color, set `class="warning|error|success"` on it.
 

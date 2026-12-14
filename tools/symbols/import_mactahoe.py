@@ -22,7 +22,13 @@ OUT = os.path.join(ROOT, "Malaysia", "symbolic")
 SRC = os.path.join(ROOT, "src", "malaysia-symbolic")
 CONTEXTS = {"mimes": "mimetypes"}
 ORDER = ("actions", "apps", "categories", "places", "mimes", "devices", "emblems", "status")
-APPLE_LOGO = {"folder-apple-symbolic.svg"}  # the repo holds no Apple logo (README, Contributing)
+# the repo holds no Apple logo or app mark (README, Contributing); an alias of one is skipped with it
+APPLE_MARKS = {f"{name}-symbolic.svg" for name in (
+    "folder-apple", "system-file-manager", "software-store", "gnome-software", "folder-templates", "web-browser",
+    "software-explore", "podcasts-app", "folder-publicshare", "xsi-network-server", "network-server", "auth-face",
+    "text-swift", "preferences-system", "application-menu", "emblem-system", "folder-development",
+    "applications-other", "applications-multimedia", "playlist-queue", "cantata", "budgie-wsw")}
+SYMBOLIC = re.compile(r"-symbolic(-rtl)?\.svg$")
 
 
 EDITOR = re.compile(
@@ -64,7 +70,7 @@ def winners(theme):
         for kind in ("src", "links"):
             folder = os.path.join(theme, kind, ctx, "symbolic")
             for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
-                if f.endswith(".svg") and not ours(f) and f not in APPLE_LOGO and f not in seen:
+                if SYMBOLIC.search(f) and not ours(f) and f not in seen:
                     seen[f] = ctx
     return seen
 
@@ -86,6 +92,7 @@ def main(theme):
     where = {f: ctx for ctx in os.listdir(OUT) for f in os.listdir(os.path.join(OUT, ctx))}
     names = winners(theme)
     drawing = {f: installed(theme, ctx, f) for f, ctx in names.items()}
+    drawing = {f: (path, rel) for f, (path, rel) in drawing.items() if os.path.basename(rel or "") not in APPLE_MARKS}
     own = {f: path for f, (path, rel) in drawing.items() if path and rel == os.path.join("symbolic", f)}
     copied = linked = 0
     for f in own:

@@ -10,12 +10,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEME = os.path.join(ROOT, "Malaysia")
 OUT = os.path.join(ROOT, "docs", "icon-map.html")
 
-NEUTRAL = re.compile(r'(fill|stroke)="#(2e3436|2e3434|474747|222|222222|2d3336|000|000000)"', re.I)
+NEUTRAL = re.compile(r'(?<![\w-])(fill|stroke|color)(=["\']|:\s*)#(2e3436|2e3434|474747|222|222222|2d3336|000|000000|363636|353535)\b', re.I)
 
 
 def clean_symbolic(svg, uid):
     svg = re.sub(r"<\?xml[^>]*\?>", "", svg).strip()
-    svg = NEUTRAL.sub(r'\1="currentColor"', svg)
+    svg = NEUTRAL.sub(r'\1\2currentColor', svg)
     svg = re.sub(r'\swidth="[^"]*"', "", svg, count=1)
     svg = re.sub(r'\sheight="[^"]*"', "", svg, count=1)
     # inline SVGs share one document, so ids must be unique
