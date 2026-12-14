@@ -1,5 +1,4 @@
 <svg width="16" height="16" version="1.1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
- <title>LiveEffect Icons proposal</title>
  <g id="layercompo">
   <path d="m0 0h16v16h-16z" opacity="0"/>
   <path d="m7.9941 2a5.9944 5.9944 0 0 0-5.9941 5.9941 5.9944 5.9944 0 0 0 5.9941 5.9941 5.9944 5.9944 0 0 0 5.9941-5.9941 5.9944 5.9944 0 0 0-5.9941-5.9941zm0 1a4.9944 4.9944 0 0 1 4.9941 4.9941 4.9944 4.9944 0 0 1-4.9941 4.9941 4.9944 4.9944 0 0 1-4.9941-4.9941 4.9944 4.9944 0 0 1 4.9941-4.9941z" fill="#363636" fill-rule="evenodd" opacity=".35" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3978" style="paint-order:stroke fill markers"/>

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Copy the symbolic icons of MacTahoe-icon-theme (GPL-3) into Malaysia/symbolic, unchanged.
+"""Copy the symbolic icons of MacTahoe-icon-theme (GPL-3) into Malaysia/symbolic.
+
+The drawings are copied unchanged; only the editor's metadata and Inkscape attributes are dropped.
 
 Usage: python3 tools/symbols/import_mactahoe.py <MacTahoe-icon-theme path>
 
@@ -13,7 +15,7 @@ becomes mimetypes). The battery family stays Malaysia's own. Emotes are left to 
 (AGENTS.md, rule 7). Every source in src/malaysia-symbolic that a copy replaces is removed, so
 tools/symbols/export.py no longer writes it.
 """
-import os, shutil, sys
+import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "Malaysia", "symbolic")
@@ -21,6 +23,19 @@ SRC = os.path.join(ROOT, "src", "malaysia-symbolic")
 CONTEXTS = {"mimes": "mimetypes"}
 ORDER = ("actions", "apps", "categories", "places", "mimes", "devices", "emblems", "status")
 APPLE_LOGO = {"folder-apple-symbolic.svg"}  # the repo holds no Apple logo (README, Contributing)
+
+
+EDITOR = re.compile(
+    r'\s*<(metadata|title|sodipodi:namedview)\b(?:[^>]*/>|.*?</\1>)'
+    r'|\s+(?:xmlns:(?:inkscape|sodipodi|rdf|cc|dc)|(?:inkscape|sodipodi):[\w-]+)="[^"]*"', re.S)
+
+
+def copy(source, dest):
+    """Copy an icon without the editor's metadata and Inkscape attributes; the drawing stays byte for byte."""
+    with open(source, encoding="utf-8") as f:
+        svg = EDITOR.sub("", f.read())
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(svg)
 
 
 def ours(name):
@@ -74,7 +89,7 @@ def main(theme):
     own = {f: path for f, (path, rel) in drawing.items() if path and rel == os.path.join("symbolic", f)}
     copied = linked = 0
     for f in own:
-        shutil.copyfile(own[f], place(names[f], f, where))
+        copy(own[f], place(names[f], f, where))
         copied += 1
     for f, (path, rel) in drawing.items():
         if f in own or not path:
@@ -86,7 +101,7 @@ def main(theme):
             os.symlink(target if where[target] == here else f"../{where[target]}/{target}", dest)
             linked += 1
         else:
-            shutil.copyfile(path, dest)
+            copy(path, dest)
             copied += 1
     print(f"{copied} icons and {linked} aliases from MacTahoe in Malaysia/symbolic")
 

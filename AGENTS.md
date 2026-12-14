@@ -95,8 +95,9 @@ a la sesión.
    un nombre que Adwaita ya use). Si no coincide, el nombre del objeto dibujado
    (`bed-symbolic`, `bolt-symbolic`); nunca cambies el significado de un nombre
    existente.
-2. **Símbolos:** los de MacTahoe se copian tal cual con
-   `tools/symbols/import_mactahoe.py <MacTahoe>`; no se editan. La familia
+2. **Símbolos:** los de MacTahoe se copian con el dibujo intacto (sin metadatos
+   del editor ni el logo de Apple) con `tools/symbols/import_mactahoe.py <MacTahoe>`;
+   no se editan. La familia
    `battery-*` es nuestra (la batería de iOS 27 en la caja de la de MacTahoe).
    Los exportados de fuentes propias llevan solo `<path>` con `fill="#2e3436"` y,
    si hace falta, `opacity`. Sin `stroke`: GTK fuerza `fill` en `path`, `rect` y
