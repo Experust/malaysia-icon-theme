@@ -20,6 +20,7 @@ OUT = os.path.join(ROOT, "Malaysia", "symbolic")
 SRC = os.path.join(ROOT, "src", "malaysia-symbolic")
 CONTEXTS = {"mimes": "mimetypes"}
 ORDER = ("actions", "apps", "categories", "places", "mimes", "devices", "emblems", "status")
+APPLE_LOGO = {"folder-apple-symbolic.svg"}  # the repo holds no Apple logo (README, Contributing)
 
 
 def ours(name):
@@ -48,7 +49,7 @@ def winners(theme):
         for kind in ("src", "links"):
             folder = os.path.join(theme, kind, ctx, "symbolic")
             for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
-                if f.endswith(".svg") and not ours(f) and f not in seen:
+                if f.endswith(".svg") and not ours(f) and f not in APPLE_LOGO and f not in seen:
                     seen[f] = ctx
     return seen
 
