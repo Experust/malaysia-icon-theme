@@ -440,19 +440,39 @@ def skia_unsafe(svg_):
             if 'fill="url(' in tag or any(f not in user_space for f in re.findall(r'filter="url\(#([^)]+)\)"', tag))]
 
 
+def twins(wanted):
+    """{rel: name} for each icon that repeats an earlier one in its directory; it becomes a symlink to it."""
+    first, links = {}, {}
+    for rel, content in sorted(wanted.items()):
+        if rel.endswith(".svg") and first.setdefault((os.path.dirname(rel), content), rel) != rel:
+            links[rel] = os.path.basename(first[(os.path.dirname(rel), content)])
+    return links
+
+
 def sync(base, wanted, check, index=None):
     stale = []
     if index:
         wanted = {**wanted, "index.theme": index}
+    links = twins(wanted)
     for rel, content in wanted.items():
         if skia_unsafe(content):
             sys.exit(f"{rel}: <ellipse> Skia draws wrong; use a <path> or a userSpaceOnUse filter")
         p = os.path.join(base, rel)
-        if not os.path.exists(p) or open(p, encoding="utf-8").read() != content:
+        if rel in links:
+            current = os.readlink(p) if os.path.islink(p) else None
+            done = current == links[rel]
+        else:
+            done = not os.path.islink(p) and os.path.exists(p) and open(p, encoding="utf-8").read() == content
+        if not done:
             stale.append(os.path.relpath(p, ROOT) if p.startswith(ROOT) else p)
             if not check:
                 os.makedirs(os.path.dirname(p), exist_ok=True)
-                open(p, "w", encoding="utf-8").write(content)
+                if os.path.lexists(p):
+                    os.remove(p)
+                if rel in links:
+                    os.symlink(links[rel], p)
+                else:
+                    open(p, "w", encoding="utf-8").write(content)
     return stale
 
 
