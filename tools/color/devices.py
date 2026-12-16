@@ -9,6 +9,7 @@ with its own volume, and marks pressed into the metal with a soft inner shadow.
 import itertools
 import math
 import random
+import re
 
 # one drop shadow for every device, folder and document: a soft cast shadow plus a tight contact shadow
 DROP = (
@@ -834,11 +835,17 @@ def discs(glyph, label):
             f'fill="none" stroke="{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>'}
 
 
+DEF = re.compile(r'<(\w+)\b[^>]*\bid="([^"]+)".*?</\1>')
+
+
 def wrap(art):
     # a device drawn with its own contact shadow needs no blur filter
     drop = "" if "url(#contact)" in art else ' filter="url(#drop)"'
+    body = f'<g{drop}>{art}</g>'
+    used = set(re.findall(r"url\(#([^)]+)\)", body))
+    defs = "".join(m[0] for m in DEF.finditer(DEFS) if m[2] in used)
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">'
-            f'<defs>{DEFS}</defs><g{drop}>{art}</g></svg>\n')
+            f'<defs>{defs}</defs>{body}</svg>\n')
 
 
 def places():
