@@ -64,8 +64,7 @@ An icon theme cannot follow the color scheme, so variants are separate themes: `
 `Malaysia/folder-palette.json` to tint folders with the same numbers as `--tint`.
 
 `tools/color/thirdparty.py` writes, into a theme of the user's, a plate behind each app icon of a
-directory in one of the six macOS appearances (default, dark, clear, clear dark, tinted, tinted
-dark). It never copies the apps' art into this repo.
+directory in one of the six macOS appearances (light, dark, clear, clear-dark, tinted, tinted-dark). It never copies the apps' art into this repo.
 
 ```sh
 python3 tools/color/thirdparty.py /usr/share/icons/hicolor/scalable/apps --appearance dark \

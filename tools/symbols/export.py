@@ -13,7 +13,7 @@ Usage: python3 tools/symbols/export.py [--check]
 
 Requires picosvg (pip install -r tools/requirements.txt).
 """
-import os, re, sys
+import os, sys
 import pathops
 from picosvg.svg import SVG
 from picosvg.svg_pathops import skia_path, svg_commands

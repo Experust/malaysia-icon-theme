@@ -7,21 +7,17 @@ and in this repository's git log up to commit 75a7cc2.
 
 - Rename the theme to Malaysia and inherit from Adwaita and hicolor. Drop 16x16/,
   symbolic/legacy and symbolic/emotes, which now resolve through Adwaita.
-- Bring the 97 symbols the Malaysia desktop draws in code into the theme under
-  freedesktop names: 71 replace Adwaita's drawing, 26 are new, including the
-  window-tile-* icons.
-- Generate 15 folders and 26 file types. The Settings and Screenshot app icons are the
-  desktop's own, copied unchanged into src/apps.
+- Copy the Settings and Screenshot app icons from the desktop, unchanged, into src/apps.
 - Redraw the 22 device icons, plus audio-card, with lifelike rendering after current
   macOS hardware icons: no outlines, light-defined edges, debossed detail and one drop
   shadow.
-- Redraw folders and file types after macOS Finder: 50 folders plus 11 tag colors, 235
+- Redraw folders and file types after macOS Finder: 51 folders plus 11 tag colors, 246
   file types in four styles (tile, page, zip, text), and object drawings for the trash,
   network, avatar and image status icons. No Adwaita full-color source is left.
 - Take the symbolic icons from MacTahoe-icon-theme (GPL-3), without its drawings of
   Apple's logo and app marks; those names resolve through Adwaita.
 - Add 39 device icons: cameras, CPU, memory, network gear, jacks, memory cards,
   disc variants, partitions, remote, touchpad, touchscreen, TV and their aliases.
-- Add Malaysia-Dark, a child theme with dark folders and app icons, and a
+- Add Malaysia-Dark, a child theme with dark folders and trash, and a
   generator for a theme tinted with the user's accent color.
 - Check exports, generated icons and installation in CI.

@@ -4,7 +4,6 @@
 Usage: python3 tools/build-icon-map.py
 """
 import base64, json, os, re
-from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEME = os.path.join(ROOT, "Malaysia")

@@ -150,7 +150,7 @@ def tile(appearance, c, content):
     """The squircle with its plate and edge; `c` comes from colors() and `content` is drawn on top."""
     shadow = .5 if appearance in GLASS else 1
     edge_defs, edge_shapes = edge(c["light"], c["outline"])
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>'
             + vertical("plate", *c["plate"], c["opacity"]) + edge_defs + '</defs>'
             f'<path d="{BODY}" fill="#000" fill-opacity="{.1 * shadow:.3g}" transform="translate(0 14)"/>'
             f'<path d="{BODY}" fill="#000" fill-opacity="{.12 * shadow:.3g}" transform="translate(0 6)"/>'
