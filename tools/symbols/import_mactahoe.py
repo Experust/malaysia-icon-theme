@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the symbolic icons of MacTahoe-icon-theme (GPL-3) into Malaysia/symbolic.
 
-The drawings are copied unchanged; only the editor's metadata and Inkscape attributes are dropped.
+The drawings are copied unchanged; only the editor's metadata, Inkscape attributes and the dangling highlights.css import are dropped.
 
 Usage: python3 tools/symbols/import_mactahoe.py <MacTahoe-icon-theme path>
 
@@ -33,6 +33,7 @@ SYMBOLIC = re.compile(r"-symbolic(-rtl)?\.svg$")
 
 EDITOR = re.compile(
     r'\s*<(metadata|title|sodipodi:namedview)\b(?:[^>]*/>|.*?</\1>)'
+    r'|<style\b[^>]*>@import (?:&quot;[^&]*&quot;|\x27[^\x27]*\x27);</style>|@import (?:&quot;[^&]*&quot;|\x27[^\x27]*\x27);'
     r'|\s+(?:xmlns:(?:inkscape|sodipodi|rdf|cc|dc)|(?:inkscape|sodipodi):[\w-]+)="[^"]*"', re.S)
 
 
