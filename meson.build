@@ -1,4 +1,4 @@
-project('malaysia-icon-theme', version : '0.1.0', meson_version : '>= 0.64.0')
+project('malaysia-icon-theme', version : '0.1.0', meson_version : '>= 1.3.0')
 
 pkg = import('pkgconfig')
 pkg.generate(
@@ -22,16 +22,17 @@ install_subdir(
   'Malaysia',
   install_dir: theme_dir,
   strip_directory : true,
+  follow_symlinks : false,
   install_tag : 'runtime',
 )
 
-files('Malaysia/scalable/places/folder.svg')
-# Malaysia-Dark: carpetas oscuras, hereda todo lo demás de Malaysia (tools/color/build.py)
+# Malaysia-Dark: dark folders and trash; the rest comes from Malaysia (tools/color/build.py)
 dark_dir = get_option('datadir') / 'icons' / 'Malaysia-Dark'
 install_subdir(
   'Malaysia-Dark',
   install_dir: dark_dir,
   strip_directory : true,
+  follow_symlinks : false,
   install_tag : 'runtime',
 )
 
@@ -64,5 +65,6 @@ foreach dir : [theme_dir, dark_dir]
     '-qtf',
     get_option('prefix') / dir,
     skip_if_destdir: true,
+    install_tag: 'runtime',
   )
 endforeach
