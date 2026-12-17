@@ -1,12 +1,12 @@
 # Malaysia Icon Theme
 
-Icon theme for the [Malaysia](https://github.com/HBlanqueto/malaysia) Wayland desktop.
+Icon theme for the [Malaysia](https://github.com/Experust/malaysia) Wayland desktop.
 
 It started as a fork of the [Adwaita icon theme](https://gitlab.gnome.org/GNOME/adwaita-icon-theme)
 51.0. It now ships only the icons it keeps or redraws and inherits the rest
 (`Inherits=Adwaita,hicolor`), so `adwaita-icon-theme` must be installed next to it.
 
-The interface glyphs that [barrierkit](https://github.com/HBlanqueto/barrierkit) draws inside
+The interface glyphs that [barrierkit](https://github.com/Experust/barrierkit) draws inside
 its own controls are not here: they are `Symbol` paths in `crates/bk/src/symbol.rs`.
 
 ## Layout

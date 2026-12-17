@@ -10,8 +10,8 @@
   Malaysia is the icon theme of the Malaysia Wayland desktop. It is based on the
   Adwaita icon theme and inherits from it any icon it does not redraw.
   </description>
-  <homepage rdf:resource="https://github.com/HBlanqueto/malaysia-icon-theme" />
-  <bug-database rdf:resource="https://github.com/HBlanqueto/malaysia-icon-theme/issues" />
+  <homepage rdf:resource="https://github.com/Experust/malaysia-icon-theme" />
+  <bug-database rdf:resource="https://github.com/Experust/malaysia-icon-theme/issues" />
   <programming-language>SVG</programming-language>
 
   <maintainer>

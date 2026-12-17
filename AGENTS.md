@@ -1,7 +1,7 @@
 # AGENTS.md — malaysia-icon-theme
 
 Tema de íconos **Malaysia** del escritorio
-[Malaysia](https://github.com/HBlanqueto/malaysia). Empezó como fork de Adwaita
+[Malaysia](https://github.com/Experust/malaysia). Empezó como fork de Adwaita
 51.0; hoy solo trae lo que Malaysia redibuja y hereda el resto
 (`Inherits=Adwaita,hicolor`). Ver `README.md`.
 
@@ -35,7 +35,7 @@ Fuentes de partida por área. Las de cada dependencia están en la regla 10 de
   empezar y antes de cada push. Nunca `push --force`, `reset --hard` sobre
   commits subidos ni rebase de historia publicada.
 - **Este fork no se comunica con GNOME.** El único remoto es
-  `origin` (`github.com/HBlanqueto/malaysia-icon-theme`). No añadas remotos de
+  `origin` (`github.com/Experust/malaysia-icon-theme`). No añadas remotos de
   `gitlab.gnome.org`, no hagas push ni abras merge requests, issues o
   comentarios en el proyecto Adwaita. Si un cambio sirviera upstream, dilo en
   el chat y para.

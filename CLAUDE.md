@@ -10,7 +10,7 @@ pull requests salvo que el usuario lo pida explícitamente. `git pull --ff-only`
 antes de cada push; nunca `--force`.
 
 Nada sale de este fork: el único remoto es `origin`
-(`github.com/HBlanqueto/malaysia-icon-theme`). Nunca hagas push, merge requests
+(`github.com/Experust/malaysia-icon-theme`). Nunca hagas push, merge requests
 ni comentarios en el Adwaita de GNOME.
 
 ## Regla de commits (prioridad máxima)
